@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>酸鹼滴定互動式學習</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* 首頁柔和漸層與微浮動光暈 */
+    .home-bg {
+      background: linear-gradient(135deg, #eff6ff 0%, #fdf4ff 45%, #f0fdf4 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-14px) scale(1.04); }
+    }
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(56px);
+      opacity: 0.45;
+      pointer-events: none;
+      animation: floatSlow 9s ease-in-out infinite;
+    }
+
+    /* 化學分數排版 */
+    .chem-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+    .chem-frac-num {
+      border-bottom: 1.5px solid #475569;
+      padding: 0 5px 1px 5px;
+    }
+    .chem-frac-den {
+      padding: 1px 5px 0 5px;
+    }
+
+    /* 平滑進場動畫 */
+    @keyframes fadeInSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInSlide 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. 活潑繽紛首頁 ==================== -->
+  <div id="view-home" class="home-bg flex-1 flex flex-col items-center justify-center px-6 py-10">
+    <!-- 背景裝飾光暈 -->
+    <div class="orb w-72 h-72 bg-sky-300 top-[-40px] left-[8%]" style="animation-delay: 0s;"></div>
+    <div class="orb w-80 h-80 bg-pink-300 bottom-[-50px] right-[10%]" style="animation-delay: 2.5s;"></div>
+    <div class="orb w-64 h-64 bg-emerald-200 top-[35%] right-[18%]" style="animation-delay: 5s;"></div>
+
+    <!-- 置中精緻主容器 -->
+    <div class="relative z-10 w-full max-w-lg flex flex-col items-center">
+      <!-- 可愛彩色燒瓶 SVG 圖示 -->
+      <div class="mb-4 p-3.5 rounded-3xl bg-white/85 backdrop-blur shadow-md border border-white">
+        <svg viewBox="0 0 80 80" class="w-16 h-16">
+          <defs>
+            <linearGradient id="homeFlaskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#f472b6"/>
+            </linearGradient>
+            <clipPath id="homeFlaskClip">
+              <path d="M31 14 L31 28 L13 62 Q10 68 17 68 L63 68 Q70 68 67 62 L49 28 L49 14 Z"/>
+            </clipPath>
+          </defs>
+          <!-- 氣泡 -->
+          <circle cx="34" cy="48" r="3" fill="#ffffff" opacity="0.7" clip-path="url(#homeFlaskClip)"/>
+          <circle cx="46" cy="54" r="4" fill="#ffffff" opacity="0.6" clip-path="url(#homeFlaskClip)"/>
+          <circle cx="42" cy="42" r="2.2" fill="#ffffff" opacity="0.8" clip-path="url(#homeFlaskClip)"/>
+          <!-- 漸層液體 -->
+          <rect x="8" y="42" width="64" height="30" fill="url(#homeFlaskGrad)" opacity="0.88" clip-path="url(#homeFlaskClip)"/>
+          <!-- 燒瓶外框 -->
+          <path d="M31 14 L31 28 L13 62 Q10 68 17 68 L63 68 Q70 68 67 62 L49 28 L49 14" fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="27" y="10" width="26" height="5" rx="2.5" fill="#ffffff" stroke="#334155" stroke-width="2.5"/>
+          <!-- 上方滴落小水滴 -->
+          <path d="M40 2 Q44 7 40 10 Q36 7 40 2 Z" fill="#38bdf8"/>
+        </svg>
+      </div>
+
+      <!-- 主標題 -->
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-800 mb-8 text-center">
+        酸鹼滴定互動式學習
+      </h1>
+
+      <!-- 1x4 垂直並列純文字方塊按鈕 -->
+      <div class="w-full flex flex-col gap-3.5">
+        <button onclick="openSystem('sa_sb')"
+          class="group relative w-full bg-white/90 hover:bg-white rounded-2xl border border-sky-200/80 shadow-sm hover:shadow-lg hover:shadow-sky-100 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden text-left">
+          <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-sky-400 to-blue-500"></div>
+          <div class="pl-7 pr-6 py-4 flex items-center justify-between">
+            <span class="text-lg font-bold text-slate-800 group-hover:text-sky-700 transition-colors">情境一：強酸＋強鹼</span>
+            <span class="text-sky-400 group-hover:translate-x-1 transition-transform text-xl font-bold">→</span>
+          </div>
+        </button>
+
+        <button onclick="openSystem('sa_wb')"
+          class="group relative w-full bg-white/90 hover:bg-white rounded-2xl border border-amber-200/80 shadow-sm hover:shadow-lg hover:shadow-amber-100 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden text-left">
+          <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-amber-400 to-orange-500"></div>
+          <div class="pl-7 pr-6 py-4 flex items-center justify-between">
+            <span class="text-lg font-bold text-slate-800 group-hover:text-orange-600 transition-colors">情境二：強酸＋弱鹼</span>
+            <span class="text-orange-400 group-hover:translate-x-1 transition-transform text-xl font-bold">→</span>
+          </div>
+        </button>
+
+        <button onclick="openSystem('wa_sb')"
+          class="group relative w-full bg-white/90 hover:bg-white rounded-2xl border border-emerald-200/80 shadow-sm hover:shadow-lg hover:shadow-emerald-100 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden text-left">
+          <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-emerald-400 to-teal-500"></div>
+          <div class="pl-7 pr-6 py-4 flex items-center justify-between">
+            <span class="text-lg font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">情境三：強鹼＋弱酸</span>
+            <span class="text-emerald-400 group-hover:translate-x-1 transition-transform text-xl font-bold">→</span>
+          </div>
+        </button>
+
+        <button onclick="openCurveLab()"
+          class="group relative w-full bg-white/90 hover:bg-white rounded-2xl border border-fuchsia-200/80 shadow-sm hover:shadow-lg hover:shadow-fuchsia-100 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden text-left">
+          <div class="absolute inset-y-0 left-0 w-2 bg-gradient-to-b from-fuchsia-400 to-pink-500"></div>
+          <div class="pl-7 pr-6 py-4 flex items-center justify-between">
+            <span class="text-lg font-bold text-slate-800 group-hover:text-fuchsia-700 transition-colors">情境四：滴定曲線與指示劑的選擇</span>
+            <span class="text-fuchsia-400 group-hover:translate-x-1 transition-transform text-xl font-bold">→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 頁尾加註 -->
+      <footer class="mt-9 text-center text-xs text-slate-500 leading-relaxed space-y-1">
+        <div class="font-semibold text-slate-600">高三選修化學 III｜酸鹼滴定</div>
+        <div>
+          設計者：Miley ｜ 若有任何指正或教學建議，敬請不吝賜教：
+          <a href="mailto:r97223148@ptgsh.ptc.edu.tw" class="text-sky-600 hover:text-sky-800 underline underline-offset-2 font-medium">
+            r97223148@ptgsh.ptc.edu.tw
+          </a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 情境一～三：桌機清爽雙欄引導頁 ==================== -->
+  <div id="view-system" class="hidden flex-1 flex flex-col">
+    <!-- 頂部導覽列與 5 步驟進度條 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-5 py-2.5 flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-3 shrink-0">
+          <button onclick="goHome()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition">
+            <span>🏠</span><span>首頁</span>
+          </button>
+          <h2 id="sys-title" class="text-base font-extrabold text-slate-800">情境一：強酸＋強鹼</h2>
+        </div>
+
+        <nav id="sys-stepper" class="flex items-center gap-1.5">
+          <!-- JS 動態生成 5 步驟 -->
+        </nav>
+      </div>
+
+      <!-- 顯示畫面切換工具列（柔和半透明分色設計） -->
+      <div class="bg-slate-50/90 border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-5 py-1.5 flex flex-wrap items-center gap-2">
+          <span onmouseenter="showSwitchTip(event)" onmousemove="moveSwitchTip(event)" onmouseleave="hideSwitchTip()"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-200/80 border border-slate-300/70 text-slate-700 text-xs font-bold tracking-wide cursor-help">
+            <span>🎛️</span><span>畫面顯示開關</span>
+          </span>
+          <button id="btn-panel-apparatus" onclick="togglePanel('apparatus')" class="px-3 py-1 rounded-xl text-xs font-semibold border transition"></button>
+          <button id="btn-panel-curve" onclick="togglePanel('curve')" class="px-3 py-1 rounded-xl text-xs font-semibold border transition"></button>
+          <button id="btn-panel-guide" onclick="togglePanel('guide')" class="px-3 py-1 rounded-xl text-xs font-semibold border transition"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主工作區：依工具列開關自動調整欄寬 -->
+    <main id="sys-main-grid" class="max-w-7xl w-full mx-auto px-5 py-4 flex-1 grid grid-cols-12 gap-5 items-start">
+      <!-- 左欄：實驗裝置圖 + 漸進式滴定曲線記錄區 -->
+      <section id="sys-left-col" class="col-span-5 flex flex-col gap-4">
+        <!-- 卡片 A：實驗裝置圖 -->
+        <div id="sys-apparatus-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-700">實驗裝置圖</h3>
+            <button id="btn-toggle-particles" onclick="openParticleModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 transition">
+              <span>🔬</span><span id="btn-particles-label">微觀粒子視窗</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-50/70 rounded-xl border border-slate-100 px-3 pt-2 pb-4 flex items-start justify-center gap-0">
+            <!-- SVG 滴定管 + 錐形瓶（虛線直接拉至溶液本體） -->
+            <svg viewBox="10 0 104 210" class="w-[104px] h-[210px] shrink-0">
+              <!-- 滴定管 -->
+              <rect x="49" y="4" width="18" height="78" rx="2" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+              <rect id="sys-burette-liq" x="50.5" y="10" width="15" height="71" fill="#38bdf8" opacity="0.65"/>
+              <line x1="49" y1="20" x2="56" y2="20" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="35" x2="56" y2="35" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="50" x2="56" y2="50" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="65" x2="56" y2="65" stroke="#475569" stroke-width="1.2"/>
+              <path d="M53 82 L63 82 L60 97 L56 97 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+              <rect x="43" y="85" width="30" height="5" rx="2.5" fill="#0284c7"/>
+
+              <!-- 錐形瓶精準裁切（零白縫） -->
+              <defs>
+                <clipPath id="sys-flask-clip">
+                  <path d="M44 114 L44 128 L16 192 Q13 200 22 200 L94 200 Q103 200 100 192 L72 128 L72 114 Z"/>
+                </clipPath>
+              </defs>
+              <rect id="sys-flask-liq" x="10" y="168" width="98" height="40" fill="#f0f9ff" clip-path="url(#sys-flask-clip)" style="transition: y 0.25s ease, fill 0.3s ease;"/>
+              <line id="sys-flask-meniscus" x1="12" y1="168" x2="104" y2="168" stroke="#94a3b8" stroke-width="1.2" opacity="0.55" clip-path="url(#sys-flask-clip)" style="transition: y 0.25s ease;"/>
+              <path d="M44 114 L44 128 L16 192 Q13 200 22 200 L94 200 Q103 200 100 192 L72 128 L72 114" fill="none" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+              <ellipse cx="58" cy="114" rx="15" ry="3" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+
+              <!-- 滴定管溶液虛線指示 -->
+              <line x1="61" y1="56" x2="114" y2="56" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2.5"/>
+              <circle cx="61" cy="56" r="3" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+
+              <!-- 錐形瓶溶液虛線指示 -->
+              <line x1="82" y1="184" x2="114" y2="184" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3,2.5"/>
+              <circle cx="82" cy="184" r="3" fill="#475569" stroke="#ffffff" stroke-width="1.2"/>
+            </svg>
+
+            <!-- 緊貼虛線端點與文字大小的 HTML 標註框 -->
+            <div class="relative flex-1 h-[210px]">
+              <!-- 滴定管標註（垂直對齊 y=56） -->
+              <div class="absolute left-0 top-[56px] -translate-y-1/2 w-fit h-fit px-3 py-1.5 rounded-xl bg-white border border-sky-200 shadow-2xs text-xs leading-snug">
+                <div id="lbl-burette" class="font-bold text-sky-700 whitespace-nowrap">滴定管：0.10 M NaOH</div>
+                <div id="lbl-burette-vol" class="font-semibold text-slate-600 mt-0.5 whitespace-nowrap">已滴入：0.00 mL</div>
+              </div>
+
+              <!-- 錐形瓶標註（垂直對齊 y=184） -->
+              <div class="absolute left-0 top-[184px] -translate-y-1/2 w-fit h-fit px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs leading-snug">
+                <div id="lbl-flask" class="font-bold text-slate-800 whitespace-nowrap">錐形瓶：25.00 mL 0.10 M HCl</div>
+                <div id="lbl-flask-ind" class="flex items-center gap-1.5 text-slate-600 mt-0.5 whitespace-nowrap">
+                  <span id="lbl-flask-dot" class="w-2.5 h-2.5 rounded-full border border-slate-300 shrink-0" style="background:#f0f9ff"></span>
+                  <span id="lbl-flask-ind-text">指示劑：酚酞（無色）</span>
+                </div>
+                <div id="lbl-flask-ph" class="hidden font-bold text-emerald-600 mt-1 text-sm whitespace-nowrap">pH = 1.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡片 B：漸進式滴定曲線記錄區 -->
+        <div id="sys-curve-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-700">滴定曲線記錄區</h3>
+          </div>
+          <div id="sys-curve-panel">
+            <p class="text-xs text-slate-400 mb-2">完成右側各階段計算後，將逐步於座標上繪製數據點與曲線。</p>
+            <div class="w-full bg-slate-50/40 rounded-xl border border-slate-100 p-1.5">
+              <svg id="sys-curve-svg" viewBox="0 0 420 245" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄：逐步思考引導卡片 -->
+      <section id="sys-right-col" class="col-span-7">
+        <div id="sys-right-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <!-- JS 動態生成 -->
+        </div>
+      </section>
+
+      <!-- 全部隱藏時的提示 -->
+      <div id="sys-empty-hint" class="hidden col-span-12 text-center py-16 text-sm text-slate-400">
+        請點選上方「顯示畫面」按鈕，開啟欲檢視的區塊。
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 3. 情境四：滴定曲線與指示劑的選擇 ==================== -->
+  <div id="view-curve" class="hidden flex-1 flex flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-5 py-2.5 flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-3 shrink-0">
+          <button onclick="goHome()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition">
+            <span>🏠</span><span>首頁</span>
+          </button>
+          <h2 class="text-base font-extrabold text-slate-800">情境四：滴定曲線與指示劑的選擇</h2>
+        </div>
+
+        <!-- 三系統切換標籤（緊接標題後方） -->
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button onclick="setCurveLabSystem('sa_sb')" id="cl-tab-sa_sb" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition">強鹼滴定強酸</button>
+          <button onclick="setCurveLabSystem('sa_wb')" id="cl-tab-sa_wb" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition">強酸滴定弱鹼</button>
+          <button onclick="setCurveLabSystem('wa_sb')" id="cl-tab-wa_sb" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition">強鹼滴定弱酸</button>
+        </div>
+      </div>
+
+      <!-- 酸鹼指示劑切換工具列 -->
+      <div class="bg-gradient-to-r from-fuchsia-50/70 via-amber-50/50 to-sky-50/70 border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-5 py-2 flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold shrink-0">
+            <span>🎨</span><span>指示劑選擇</span>
+          </span>
+          <div id="cl-indicator-list" class="flex flex-wrap items-center gap-2.5 flex-1"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 桌機清爽左右雙欄 -->
+    <main class="max-w-7xl w-full mx-auto px-5 py-4 flex-1 grid grid-cols-12 gap-5 items-start">
+      <!-- 左欄：裝置圖、滴加控制、滴定數據紀錄表 -->
+      <section class="col-span-5 flex flex-col gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-bold text-slate-700">實驗裝置與即時顯色</h3>
+            <span id="cl-color-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">無色（酸型）</span>
+          </div>
+
+          <!-- 裝置圖（虛線直接拉至溶液本體） -->
+          <div class="bg-slate-50/70 rounded-xl border border-slate-100 px-3 pt-2 pb-4 mb-3 flex items-start justify-center gap-0">
+            <svg viewBox="10 0 104 210" class="w-[104px] h-[210px] shrink-0">
+              <rect x="49" y="4" width="18" height="78" rx="2" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+              <rect id="cl-burette-liq" x="50.5" y="10" width="15" height="71" fill="#38bdf8" opacity="0.65"/>
+              <line x1="49" y1="20" x2="56" y2="20" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="35" x2="56" y2="35" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="50" x2="56" y2="50" stroke="#475569" stroke-width="1.2"/>
+              <line x1="49" y1="65" x2="56" y2="65" stroke="#475569" stroke-width="1.2"/>
+              <path d="M53 82 L63 82 L60 97 L56 97 Z" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+              <rect x="43" y="85" width="30" height="5" rx="2.5" fill="#0284c7"/>
+
+              <defs>
+                <clipPath id="cl-flask-clip">
+                  <path d="M44 114 L44 128 L16 192 Q13 200 22 200 L94 200 Q103 200 100 192 L72 128 L72 114 Z"/>
+                </clipPath>
+              </defs>
+              <rect id="cl-flask-liq" x="10" y="168" width="98" height="40" fill="#f0f9ff" clip-path="url(#cl-flask-clip)" style="transition: y 0.2s ease, fill 0.25s ease;"/>
+              <line id="cl-flask-meniscus" x1="12" y1="168" x2="104" y2="168" stroke="#94a3b8" stroke-width="1.2" opacity="0.55" clip-path="url(#cl-flask-clip)" style="transition: y 0.2s ease;"/>
+              <path d="M44 114 L44 128 L16 192 Q13 200 22 200 L94 200 Q103 200 100 192 L72 128 L72 114" fill="none" stroke="#475569" stroke-width="2.2" stroke-linejoin="round"/>
+              <ellipse cx="58" cy="114" rx="15" ry="3" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+
+              <!-- 滴定管溶液虛線指示 -->
+              <line x1="61" y1="56" x2="114" y2="56" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,2.5"/>
+              <circle cx="61" cy="56" r="3" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+
+              <!-- 錐形瓶溶液虛線指示 -->
+              <line x1="82" y1="184" x2="114" y2="184" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3,2.5"/>
+              <circle cx="82" cy="184" r="3" fill="#475569" stroke="#ffffff" stroke-width="1.2"/>
+            </svg>
+
+            <div class="relative flex-1 h-[210px]">
+              <div class="absolute left-0 top-[56px] -translate-y-1/2 w-fit h-fit px-3 py-1.5 rounded-xl bg-white border border-sky-200 shadow-2xs text-xs leading-snug">
+                <div id="cl-lbl-burette" class="font-bold text-sky-700 whitespace-nowrap">滴定管：0.10 M NaOH</div>
+                <div id="cl-lbl-vol" class="font-semibold text-slate-600 mt-0.5 whitespace-nowrap">已滴入：0.0 mL</div>
+              </div>
+
+              <div class="absolute left-0 top-[184px] -translate-y-1/2 w-fit h-fit px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs text-xs leading-snug">
+                <div id="cl-lbl-flask" class="font-bold text-slate-800 whitespace-nowrap">錐形瓶：25.00 mL 0.10 M HCl</div>
+                <div id="cl-lbl-ind" class="text-slate-600 mt-0.5 whitespace-nowrap">指示劑：酚酞 (8.2 ~ 10.0)</div>
+                <div id="cl-lbl-ph" class="font-bold text-emerald-600 mt-0.5 text-sm whitespace-nowrap">目前 pH = 1.00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 滴加控制 -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-600 mb-2">滴加控制（接近當量點時，用量建議改為 +0.1 mL）</div>
+            <div class="flex items-center gap-1.5 mb-3">
+              <button onclick="addCurveLabVol(-0.1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">-0.1 mL</button>
+              <button onclick="addCurveLabVol(0.1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white hover:bg-sky-700 transition">+0.1 mL</button>
+              <button onclick="addCurveLabVol(1.0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white hover:bg-sky-600 transition">+1 mL</button>
+              <button onclick="addCurveLabVol(5.0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white hover:bg-sky-600 transition">+5 mL</button>
+              <button onclick="setCurveLabVol(0, true)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition ml-auto">重設</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-500">0</span>
+              <input id="cl-slider" type="range" min="0" max="40" step="0.1" value="0"
+                oninput="setCurveLabVol(parseFloat(this.value), false)"
+                onchange="setCurveLabVol(parseFloat(this.value), true)"
+                class="flex-1 h-2 accent-sky-600 cursor-pointer">
+              <span class="text-xs text-slate-500">40 mL</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 滴定數據紀錄表（置於滴加控制面板下方方便即時對照） -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-800">滴定數據紀錄表</h3>
+            <span id="cl-log-count" class="text-xs text-slate-500">共 1 筆紀錄</span>
+          </div>
+          <div id="cl-log-wrap" class="max-h-48 overflow-y-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-center border-collapse">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0 border-b border-slate-200">
+                <tr>
+                  <th class="py-2 px-3 font-semibold">累計加入體積 (mL)</th>
+                  <th class="py-2 px-3 font-semibold">對應 pH 值</th>
+                  <th class="py-2 px-3 font-semibold">指示劑顏色</th>
+                </tr>
+              </thead>
+              <tbody id="cl-log-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄：互動滴定曲線 + 指示劑診斷卡 -->
+      <section class="col-span-7 flex flex-col gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-800">互動滴定曲線</h3>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input id="cl-show-ref" type="checkbox" onchange="toggleCurveLabRef(this.checked)" class="rounded accent-sky-600 w-4 h-4">
+              <span>顯示完整曲線參考</span>
+            </label>
+          </div>
+          <div class="w-full bg-slate-50/40 rounded-xl border border-slate-100 p-1.5">
+            <svg id="cl-curve-svg" viewBox="0 0 500 295" class="w-full h-auto block"></svg>
+          </div>
+        </div>
+
+        <!-- 指示劑適用性診斷卡 -->
+        <div id="cl-diag-card" class="rounded-2xl border p-4 shadow-sm transition-colors"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== 4. 微觀粒子視窗 Modal ==================== -->
+  <div id="particle-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeParticleModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-5 fade-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-800">🔬 錐形瓶內微觀粒子示意</h3>
+        <button onclick="closeParticleModal()" class="w-7 h-7 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="particle-modal-body" class="bg-sky-50/50 rounded-xl border border-sky-100 p-4 min-h-[160px] flex flex-wrap items-center justify-center gap-2.5"></div>
+      <p id="particle-modal-caption" class="text-xs text-slate-500 mt-3 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- 畫面顯示開關跟隨滑鼠提示框 -->
+  <div id="switch-tooltip" class="hidden fixed z-50 pointer-events-none px-3 py-1.5 rounded-lg bg-slate-800/95 text-white text-xs font-medium shadow-lg whitespace-nowrap">
+    點擊按鈕可自由隱藏或展開區塊，方便課堂投影與專注閱讀
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 化學常數、系統資料與指示劑設定
+    // =========================================================================
+    const KW = 1.0e-14;
+    const KA = 1.8e-5;
+    const KB = 1.8e-5;
+    const C_ANALYTE = 0.10;
+    const V_ANALYTE = 25.00;
+    const C_TITRANT = 0.10;
+    const V_EQ = 25.00;
+
+    const INDICATORS = {
+      methyl_orange: {
+        id: 'methyl_orange',
+        name: '甲基橙',
+        range: [3.2, 4.4],
+        rangeText: '3.2 ~ 4.4',
+        gradCss: 'linear-gradient(to right, #ef4444, #f97316, #facc15)',
+        bandColor: ['#ef4444', '#facc15']
+      },
+      methyl_red: {
+        id: 'methyl_red',
+        name: '甲基紅',
+        range: [4.2, 6.3],
+        rangeText: '4.2 ~ 6.3',
+        gradCss: 'linear-gradient(to right, #ef4444, #f97316, #facc15)',
+        bandColor: ['#ef4444', '#facc15']
+      },
+      btb: {
+        id: 'btb',
+        name: '溴瑞香草酚藍 (BTB)',
+        range: [6.0, 7.6],
+        rangeText: '6.0 ~ 7.6',
+        gradCss: 'linear-gradient(to right, #facc15, #22c55e, #3b82f6)',
+        bandColor: ['#facc15', '#3b82f6']
+      },
+      phenolphthalein: {
+        id: 'phenolphthalein',
+        name: '酚酞',
+        range: [8.2, 10.0],
+        rangeText: '8.2 ~ 10.0',
+        gradCss: 'linear-gradient(to right, #f8fafc, #f9a8d4, #ec4899)',
+        bandColor: ['#f9a8d4', '#ec4899']
+      }
+    };
+
+    const SYSTEMS = {
+      sa_sb: {
+        id: 'sa_sb',
+        title: '情境一：強酸＋強鹼',
+        accentBorder: 'border-l-sky-500',
+        buretteLabel: '滴定管：0.10 M NaOH',
+        flaskLabel: '錐形瓶：25.00 mL 0.10 M HCl',
+        titrantName: 'NaOH',
+        analyteName: 'HCl',
+        defaultIndicator: 'phenolphthalein',
+        equation: 'HCl(aq) + NaOH(aq) → NaCl(aq) + H<sub>2</sub>O(l)',
+        step0Desc: '錐形瓶中盛有 <strong>25.00 mL、0.10 M 的鹽酸 (HCl)</strong>，以滴定管中的 <strong>0.10 M 氫氧化鈉 (NaOH)</strong> 標準液進行滴定。請問到達<strong>當量點</strong>時，需要滴入多少 mL 的 NaOH 溶液？',
+        step0Hint: '利用當量點公式：<strong>a × C<sub>酸</sub> × V<sub>酸</sub> = b × C<sub>鹼</sub> × V<sub>鹼</sub></strong>。<br>HCl 與 NaOH 皆為一元酸鹼 (a = 1, b = 1)，代入 1 × 0.10 × 25.00 = 1 × 0.10 × V<sub>鹼</sub>。',
+        speciesPool: [
+          { id: 'H+', label: 'H<sup>+</sup>' },
+          { id: 'OH-', label: 'OH<sup>-</sup>' },
+          { id: 'Na+', label: 'Na<sup>+</sup>' },
+          { id: 'Cl-', label: 'Cl<sup>-</sup>' }
+        ],
+        stages: {
+          1: {
+            name: '滴定前',
+            hint: '尚未加入任何 NaOH，瓶內只有強酸 HCl（強酸在水中幾乎 100% 完全解離）。',
+            correctSpecies: ['H+', 'Cl-'],
+            analysis: {
+              affect: '<strong>H<sup>+</sup></strong>（強酸完全解離，直接決定溶液呈強酸性）。',
+              noAffect: '<strong>Cl<sup>-</sup></strong>（來自強酸，不發生水解，為旁觀離子）。'
+            }
+          },
+          2: {
+            name: '當量點前',
+            hint: '加入的 NaOH 莫耳數少於原本的 HCl，酸過量、鹼完全反應；記得算濃度時要除以總體積！',
+            correctSpecies: ['H+', 'Na+', 'Cl-'],
+            analysis: {
+              affect: '<strong>H<sup>+</sup></strong>（過量的強酸直接主導溶液呈酸性，計算時須除以總體積）。',
+              noAffect: '<strong>Na<sup>+</sup>、Cl<sup>-</sup></strong>（分別來自強鹼與強酸，均不發生水解，為旁觀離子）。'
+            }
+          },
+          3: {
+            name: '當量點',
+            hint: 'HCl 與 NaOH 恰好完全中和，只剩下生成物 NaCl 與水。想想看 Na⁺ 與 Cl⁻ 會水解嗎？',
+            correctSpecies: ['Na+', 'Cl-'],
+            analysis: {
+              affect: '<strong>無</strong>（溶質離子皆不影響酸鹼性，25°C 時由純水自解離維持 [H<sup>+</sup>] = [OH<sup>-</sup>] = 1.0 × 10<sup>-7</sup> M）。',
+              noAffect: '<strong>Na<sup>+</sup>、Cl<sup>-</sup></strong>（強鹼陽離子與強酸陰離子皆不水解，溶液呈中性）。'
+            }
+          },
+          4: {
+            name: '過當量點',
+            hint: 'NaOH 加入量超過 25.00 mL，HCl 已完全消耗，瓶內有過量的強鹼 NaOH 與中性鹽 NaCl。',
+            correctSpecies: ['OH-', 'Na+', 'Cl-'],
+            analysis: {
+              affect: '<strong>OH<sup>-</sup></strong>（過量的強鹼直接主導溶液呈強鹼性，計算時須除以總體積）。',
+              noAffect: '<strong>Na<sup>+</sup>、Cl<sup>-</sup></strong>（均不發生水解，為旁觀離子）。'
+            }
+          }
+        },
+        suitableIndicators: ['methyl_orange', 'methyl_red', 'btb', 'phenolphthalein']
+      },
+
+      sa_wb: {
+        id: 'sa_wb',
+        title: '情境二：強酸＋弱鹼',
+        accentBorder: 'border-l-amber-500',
+        buretteLabel: '滴定管：0.10 M HCl',
+        flaskLabel: '錐形瓶：25.00 mL 0.10 M NH<sub>3</sub>',
+        titrantName: 'HCl',
+        analyteName: 'NH₃',
+        defaultIndicator: 'methyl_orange',
+        equation: 'NH<sub>3</sub>(aq) + HCl(aq) → NH<sub>4</sub>Cl(aq)',
+        step0Desc: '錐形瓶中盛有 <strong>25.00 mL、0.10 M 的氨水 (NH<sub>3</sub>，K<sub>b</sub> = 1.8 × 10<sup>-5</sup>)</strong>，以滴定管中的 <strong>0.10 M 鹽酸 (HCl)</strong> 標準液進行滴定。請問到達<strong>當量點</strong>時，需要滴入多少 mL 的 HCl 溶液？',
+        step0Hint: '利用當量點公式：<strong>a × C<sub>酸</sub> × V<sub>酸</sub> = b × C<sub>鹼</sub> × V<sub>鹼</sub></strong>。<br>即使 NH<sub>3</sub> 是弱鹼，達當量點時仍與 HCl 完全反應 (a = 1, b = 1)，代入 1 × 0.10 × V<sub>酸</sub> = 1 × 0.10 × 25.00。',
+        speciesPool: [
+          { id: 'NH3', label: 'NH<sub>3</sub>' },
+          { id: 'NH4+', label: 'NH<sub>4</sub><sup>+</sup>' },
+          { id: 'H+', label: 'H<sup>+</sup>' },
+          { id: 'Cl-', label: 'Cl<sup>-</sup>' }
+        ],
+        stages: {
+          1: {
+            name: '滴定前',
+            hint: '尚未加入任何 HCl，瓶內只有弱鹼 NH₃（弱鹼在水中僅部分解離，須列出解離平衡式計算）。',
+            correctSpecies: ['NH3'],
+            analysis: {
+              affect: '<strong>NH<sub>3</sub></strong>（弱鹼與水微幅反應生成少量 OH<sup>-</sup>，使溶液呈鹼性）。',
+              noAffect: '<strong>無其他溶質離子</strong>。'
+            }
+          },
+          2: {
+            name: '當量點前',
+            hint: '部分 NH₃ 與 HCl 中和生成 NH₄⁺，瓶內同時存在剩餘的弱鹼 NH₃ 與其共軛酸 NH₄⁺！',
+            correctSpecies: ['NH3', 'NH4+', 'Cl-'],
+            analysis: {
+              affect: '<strong>NH<sub>3</sub>、NH<sub>4</sub><sup>+</sup></strong>（弱鹼與其共軛酸共存，形成<strong>緩衝溶液</strong>，由兩者莫耳數比決定 [OH<sup>-</sup>]）。',
+              noAffect: '<strong>Cl<sup>-</sup></strong>（來自強酸 HCl，不水解，為旁觀離子）。'
+            }
+          },
+          3: {
+            name: '當量點',
+            hint: 'NH₃ 與 HCl 恰好完全中和，瓶內只剩正鹽 NH₄Cl。想一想：當量點一定是中性 (pH = 7) 嗎？',
+            correctSpecies: ['NH4+', 'Cl-'],
+            analysis: {
+              affect: '<strong>NH<sub>4</sub><sup>+</sup></strong>（弱鹼之共軛酸，會與水發生<strong>陽離子水解</strong>產生 H<sub>3</sub>O<sup>+</sup>，使溶液呈<strong>酸性</strong>）。',
+              noAffect: '<strong>Cl<sup>-</sup></strong>（來自強酸，不發生水解）。'
+            }
+          },
+          4: {
+            name: '過當量點',
+            hint: 'HCl 過量！雖然瓶內仍有 NH₄⁺，但過量強酸解離出的大量 H⁺ 會抑制 NH₄⁺ 水解，由強酸直接主導 pH。',
+            correctSpecies: ['H+', 'NH4+', 'Cl-'],
+            analysis: {
+              affect: '<strong>H<sup>+</sup></strong>（過量強酸直接主導 pH，並抑制 NH<sub>4</sub><sup>+</sup> 的微弱水解）。',
+              noAffect: '<strong>NH<sub>4</sub><sup>+</sup>（水解被強酸抑制可忽略）、Cl<sup>-</sup>（不水解）</strong>。'
+            }
+          }
+        },
+        suitableIndicators: ['methyl_orange', 'methyl_red']
+      },
+
+      wa_sb: {
+        id: 'wa_sb',
+        title: '情境三：強鹼＋弱酸',
+        accentBorder: 'border-l-emerald-500',
+        buretteLabel: '滴定管：0.10 M NaOH',
+        flaskLabel: '錐形瓶：25.00 mL 0.10 M CH<sub>3</sub>COOH',
+        titrantName: 'NaOH',
+        analyteName: 'CH₃COOH',
+        defaultIndicator: 'phenolphthalein',
+        equation: 'CH<sub>3</sub>COOH(aq) + NaOH(aq) → CH<sub>3</sub>COONa(aq) + H<sub>2</sub>O(l)',
+        step0Desc: '錐形瓶中盛有 <strong>25.00 mL、0.10 M 的醋酸 (CH<sub>3</sub>COOH，K<sub>a</sub> = 1.8 × 10<sup>-5</sup>)</strong>，以滴定管中的 <strong>0.10 M 氫氧化鈉 (NaOH)</strong> 標準液進行滴定。請問到達<strong>當量點</strong>時，需要滴入多少 mL 的 NaOH 溶液？',
+        step0Hint: '利用當量點公式：<strong>a × C<sub>酸</sub> × V<sub>酸</sub> = b × C<sub>鹼</sub> × V<sub>鹼</sub></strong>。<br>即使 CH<sub>3</sub>COOH 是弱酸，達當量點時仍會被 NaOH 完全中和 (a = 1, b = 1)，代入 1 × 0.10 × 25.00 = 1 × 0.10 × V<sub>鹼</sub>。',
+        speciesPool: [
+          { id: 'CH3COOH', label: 'CH<sub>3</sub>COOH' },
+          { id: 'CH3COO-', label: 'CH<sub>3</sub>COO<sup>-</sup>' },
+          { id: 'OH-', label: 'OH<sup>-</sup>' },
+          { id: 'Na+', label: 'Na<sup>+</sup>' }
+        ],
+        stages: {
+          1: {
+            name: '滴定前',
+            hint: '尚未加入任何 NaOH，瓶內只有弱酸 CH₃COOH（弱酸在水中僅部分解離，須列出解離平衡式計算）。',
+            correctSpecies: ['CH3COOH'],
+            analysis: {
+              affect: '<strong>CH<sub>3</sub>COOH</strong>（弱酸部分解離產生少量 H<sup>+</sup>，使溶液呈酸性）。',
+              noAffect: '<strong>無其他溶質離子</strong>。'
+            }
+          },
+          2: {
+            name: '當量點前',
+            hint: '部分 CH₃COOH 與 NaOH 中和生成 CH₃COO⁻，瓶內同時存在剩餘弱酸與其共軛鹼！',
+            correctSpecies: ['CH3COOH', 'CH3COO-', 'Na+'],
+            analysis: {
+              affect: '<strong>CH<sub>3</sub>COOH、CH<sub>3</sub>COO<sup>-</sup></strong>（弱酸與其共軛鹼共存，形成<strong>緩衝溶液</strong>，由兩者莫耳數比決定 [H<sup>+</sup>]）。',
+              noAffect: '<strong>Na<sup>+</sup></strong>（來自強鹼 NaOH，不水解，為旁觀離子）。'
+            }
+          },
+          3: {
+            name: '當量點',
+            hint: 'CH₃COOH 與 NaOH 恰好完全中和，瓶內只剩正鹽 CH₃COONa。想一想：醋酸根會水解嗎？',
+            correctSpecies: ['CH3COO-', 'Na+'],
+            analysis: {
+              affect: '<strong>CH<sub>3</sub>COO<sup>-</sup></strong>（弱酸之共軛鹼，會與水發生<strong>陰離子水解</strong>產生 OH<sup>-</sup>，使溶液呈<strong>鹼性</strong>）。',
+              noAffect: '<strong>Na<sup>+</sup></strong>（來自強鹼，不發生水解）。'
+            }
+          },
+          4: {
+            name: '過當量點',
+            hint: 'NaOH 過量！過量強鹼解離出的大量 OH⁻ 會抑制 CH₃COO⁻ 水解，由過量強鹼直接主導 pH。',
+            correctSpecies: ['OH-', 'CH3COO-', 'Na+'],
+            analysis: {
+              affect: '<strong>OH<sup>-</sup></strong>（過量強鹼直接主導 pH，並抑制 CH<sub>3</sub>COO<sup>-</sup> 的微弱水解）。',
+              noAffect: '<strong>CH<sub>3</sub>COO<sup>-</sup>（水解被強鹼抑制可忽略）、Na<sup>+</sup>（不水解）</strong>。'
+            }
+          }
+        },
+        suitableIndicators: ['phenolphthalein']
+      }
+    };
+
+    // =========================================================================
+    // 2. 精確化學計算、對數換算與統一指示劑顯色函式
+    // =========================================================================
+    function calcExactPH(sysId, V) {
+      const Va = V_ANALYTE;
+      const Ca = C_ANALYTE;
+      const Ct = C_TITRANT;
+      const Vt = Va + V;
+
+      if (sysId === 'sa_sb') {
+        const diff = (Ca * Va - Ct * V) / Vt; // [H+] - [OH-]
+        const h = (diff + Math.sqrt(diff * diff + 4 * KW)) / 2;
+        return -Math.log10(h);
+      }
+
+      if (sysId === 'wa_sb') {
+        if (V === 0) {
+          // 對齊高中講義近似值 2.87
+          return -Math.log10(Math.sqrt(Ca * KA));
+        }
+        const Cacid = (Ca * Va) / Vt;
+        const Cbase = (Ct * V) / Vt;
+        // 電荷平衡三次方程求解 [H+]：[H+] + Cbase = Kw/[H+] + Cacid * Ka / ([H+] + Ka)
+        let low = 1e-14, high = 1.0;
+        for (let i = 0; i < 80; i++) {
+          const mid = Math.sqrt(low * high);
+          const lhs = mid + Cbase;
+          const rhs = KW / mid + (Cacid * KA) / (mid + KA);
+          if (lhs > rhs) high = mid;
+          else low = mid;
+        }
+        return -Math.log10(Math.sqrt(low * high));
+      }
+
+      if (sysId === 'sa_wb') {
+        if (V === 0) {
+          // 對齊高中講義近似值 11.13
+          return 14.0 + Math.log10(Math.sqrt(Ca * KB));
+        }
+        const Cbase = (Ca * Va) / Vt;
+        const Cacid = (Ct * V) / Vt;
+        // 電荷平衡求解 [OH-]：[OH-] + Cacid = Kw/[OH-] + Cbase * Kb / ([OH-] + Kb)
+        let low = 1e-14, high = 1.0;
+        for (let i = 0; i < 80; i++) {
+          const mid = Math.sqrt(low * high);
+          const lhs = mid + Cacid;
+          const rhs = KW / mid + (Cbase * KB) / (mid + KB);
+          if (lhs > rhs) high = mid;
+          else low = mid;
+        }
+        const oh = Math.sqrt(low * high);
+        return 14.0 + Math.log10(oh);
+      }
+      return 7.0;
+    }
+
+    function lerpColor(hex1, hex2, t) {
+      const c1 = parseInt(hex1.slice(1), 16);
+      const c2 = parseInt(hex2.slice(1), 16);
+      const r = Math.round(((c1 >> 16) & 255) + (((c2 >> 16) & 255) - ((c1 >> 16) & 255)) * t);
+      const g = Math.round(((c1 >> 8) & 255) + (((c2 >> 8) & 255) - ((c1 >> 8) & 255)) * t);
+      const b = Math.round((c1 & 255) + ((c2 & 255) - (c1 & 255)) * t);
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+
+    function getIndicatorColor(indId, pH) {
+      if (indId === 'phenolphthalein') {
+        if (pH <= 8.2) return { hex: '#f0f9ff', label: '無色', fullLabel: '無色（酸型）' };
+        if (pH >= 10.0) return { hex: '#ec4899', label: '桃紅色', fullLabel: '桃紅色（鹼型）' };
+        const t = (pH - 8.2) / 1.8;
+        return { hex: lerpColor('#fbcfe8', '#ec4899', t), label: '淡粉紅', fullLabel: '淡粉紅（變色中）' };
+      }
+      if (indId === 'methyl_orange') {
+        if (pH <= 3.2) return { hex: '#ef4444', label: '紅色', fullLabel: '紅色（酸型）' };
+        if (pH >= 4.4) return { hex: '#facc15', label: '黃色', fullLabel: '黃色（鹼型）' };
+        const t = (pH - 3.2) / 1.2;
+        return { hex: lerpColor('#ef4444', '#facc15', t), label: '橙色', fullLabel: '橙色（變色中）' };
+      }
+      if (indId === 'methyl_red') {
+        if (pH <= 4.2) return { hex: '#ef4444', label: '紅色', fullLabel: '紅色（酸型）' };
+        if (pH >= 6.3) return { hex: '#facc15', label: '黃色', fullLabel: '黃色（鹼型）' };
+        const t = (pH - 4.2) / 2.1;
+        return { hex: lerpColor('#ef4444', '#facc15', t), label: '橙色', fullLabel: '橙色（變色中）' };
+      }
+      if (indId === 'btb') {
+        if (pH <= 6.0) return { hex: '#facc15', label: '黃色', fullLabel: '黃色（酸型）' };
+        if (pH >= 7.6) return { hex: '#3b82f6', label: '藍色', fullLabel: '藍色（鹼型）' };
+        if (pH <= 6.8) {
+          const t = (pH - 6.0) / 0.8;
+          return { hex: lerpColor('#facc15', '#22c55e', t), label: '黃綠色', fullLabel: '綠色（變色中）' };
+        }
+        const t = (pH - 6.8) / 0.8;
+        return { hex: lerpColor('#22c55e', '#3b82f6', t), label: '藍綠色', fullLabel: '藍綠色（變色中）' };
+      }
+      return { hex: '#f0f9ff', label: '無色', fullLabel: '無色' };
+    }
+
+    function formatSci(num) {
+      if (num === 0) return '0';
+      const exp = Math.floor(Math.log10(Math.abs(num)));
+      let mantissa = num / Math.pow(10, exp);
+      let adjExp = exp;
+      if (Number(mantissa.toFixed(2)) >= 10) {
+        mantissa /= 10;
+        adjExp += 1;
+      }
+      return `${mantissa.toFixed(2)} × 10<sup>${adjExp}</sup>`;
+    }
+
+    // 【重點保留】為基礎較弱同學動態產生 [H+] 或 [OH-] 轉換為 pH 的逐步對數計算過程
+    function buildLogStepsHTML(conc, type, suffixNote = '') {
+      const exp = Math.floor(Math.log10(Math.abs(conc)));
+      let a = conc / Math.pow(10, exp);
+      let n = -exp;
+      if (Number(a.toFixed(2)) >= 10) {
+        a = a / 10;
+        n = n - 1;
+      }
+      const aStr = a.toFixed(2);
+      const logA = Math.log10(a);
+      const logAStr = Math.abs(logA) < 0.005 ? '0.00' : logA.toFixed(2);
+      const val = -Math.log10(conc);
+      const valStr = val.toFixed(2);
+
+      if (type === 'H') {
+        const calcEnd = logAStr === '0.00'
+          ? `= ${n} − 0.00 = <strong class="text-emerald-700 text-base">${valStr}</strong>${suffixNote}`
+          : `= ${n} − ${logAStr} = <strong class="text-emerald-700 text-base">${valStr}</strong>${suffixNote}`;
+        return `
+          <div class="mt-3 p-3 rounded-xl bg-sky-50/80 border border-sky-200 text-xs text-slate-700 space-y-1">
+            <div class="font-bold text-sky-800 mb-1">📘 對數換算步驟（[H<sup>+</sup>] → pH）</div>
+            <div>• pH = −log[H<sup>+</sup>] = −log(${aStr} × 10<sup>−${n}</sup>)</div>
+            <div class="pl-4">= ${n} − log(${aStr})</div>
+            <div class="pl-4">${calcEnd}</div>
+          </div>`;
+      } else {
+        const pHVal = (14.00 - val).toFixed(2);
+        const pohEnd = logAStr === '0.00'
+          ? `= ${n} − 0.00 = <strong>${valStr}</strong>`
+          : `= ${n} − ${logAStr} = <strong>${valStr}</strong>`;
+        return `
+          <div class="mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 space-y-1">
+            <div class="font-bold text-emerald-800 mb-1">📘 對數換算步驟（[OH<sup>-</sup>] → pOH → pH）</div>
+            <div>• pOH = −log[OH<sup>-</sup>] = −log(${aStr} × 10<sup>−${n}</sup>)</div>
+            <div class="pl-4">= ${n} − log(${aStr}) ${pohEnd}</div>
+            <div class="pt-1 border-t border-emerald-200/70 mt-1">• pH = 14.00 − pOH <span class="text-slate-500">（25°C 時 pH + pOH = 14.00）</span></div>
+            <div class="pl-4">= 14.00 − ${valStr} = <strong class="text-emerald-700 text-base">${pHVal}</strong>${suffixNote}</div>
+          </div>`;
+      }
+    }
+
+    // =========================================================================
+    // 3. 應用程式狀態管理
+    // =========================================================================
+    function createEmptyProgress() {
+      return { 0: false, 1: false, 2: false, 3: false, 4: false };
+    }
+
+    let state = {
+      currentView: 'home',
+      sysId: 'sa_sb',
+      step: 0,
+      progress: {
+        sa_sb: createEmptyProgress(),
+        sa_wb: createEmptyProgress(),
+        wa_sb: createEmptyProgress()
+      },
+      panels: {
+        apparatus: true,
+        curve: true,
+        guide: true
+      },
+      stepVol: { 1: 0.00, 2: 12.50, 3: 25.00, 4: 25.10 },
+      scaffold: {
+        showHint: false,
+        selectedSpecies: [],
+        layer1Done: false,
+        layer1Err: ''
+      },
+      curveLab: {
+        sysId: 'sa_sb',
+        vol: 0.0,
+        indId: 'phenolphthalein',
+        showRef: false,
+        logs: []
+      }
+    };
+
+    function resetScaffold() {
+      state.scaffold = {
+        showHint: false,
+        selectedSpecies: [],
+        layer1Done: false,
+        layer1Err: ''
+      };
+    }
+
+    // =========================================================================
+    // 4. 頁面切換
+    // =========================================================================
+    function goHome() {
+      state.currentView = 'home';
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-system').classList.add('hidden');
+      document.getElementById('view-curve').classList.add('hidden');
+    }
+
+    function openSystem(sysId) {
+      state.currentView = 'system';
+      state.sysId = sysId;
+      state.step = state.progress[sysId][0] ? 1 : 0;
+      resetScaffold();
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-curve').classList.add('hidden');
+      document.getElementById('view-system').classList.remove('hidden');
+      renderSystemView();
+    }
+
+    function openCurveLab() {
+      state.currentView = 'curve';
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-system').classList.add('hidden');
+      document.getElementById('view-curve').classList.remove('hidden');
+      if (state.curveLab.logs.length === 0) {
+        initCurveLabLogs();
+      }
+      renderCurveLab();
+    }
+
+    function showSwitchTip(e) {
+      const tip = document.getElementById('switch-tooltip');
+      tip.classList.remove('hidden');
+      moveSwitchTip(e);
+    }
+
+    function moveSwitchTip(e) {
+      const tip = document.getElementById('switch-tooltip');
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY + 14) + 'px';
+    }
+
+    function hideSwitchTip() {
+      document.getElementById('switch-tooltip').classList.add('hidden');
+    }
+
+    function togglePanel(key) {
+      state.panels[key] = !state.panels[key];
+      applyPanelLayout();
+    }
+
+    function applyPanelLayout() {
+      const { apparatus, curve, guide } = state.panels;
+      const btnMap = [
+        {
+          key: 'apparatus',
+          id: 'btn-panel-apparatus',
+          label: '🧪 實驗裝置圖',
+          onBtn: 'border-sky-300/80 bg-sky-500/15 text-sky-800 hover:bg-sky-500/25',
+          onBadge: 'bg-sky-600/15 text-sky-800'
+        },
+        {
+          key: 'curve',
+          id: 'btn-panel-curve',
+          label: '📈 滴定曲線圖',
+          onBtn: 'border-emerald-300/80 bg-emerald-500/15 text-emerald-800 hover:bg-emerald-500/25',
+          onBadge: 'bg-emerald-600/15 text-emerald-800'
+        },
+        {
+          key: 'guide',
+          id: 'btn-panel-guide',
+          label: '💡 引導思考區',
+          onBtn: 'border-amber-300/80 bg-amber-500/15 text-amber-900 hover:bg-amber-500/25',
+          onBadge: 'bg-amber-600/15 text-amber-900'
+        }
+      ];
+
+      btnMap.forEach(b => {
+        const el = document.getElementById(b.id);
+        const on = state.panels[b.key];
+        el.innerHTML = on
+          ? `<span class="inline-flex items-center gap-1.5"><span>${b.label}</span><span class="px-1.5 py-0.5 rounded-md ${b.onBadge} text-[10px] font-bold">顯示中</span></span>`
+          : `<span class="inline-flex items-center gap-1.5"><span>${b.label}</span><span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-400 text-[10px] font-semibold">已隱藏</span></span>`;
+        el.className = on
+          ? `px-3 py-1 rounded-xl text-xs font-bold border transition cursor-pointer ${b.onBtn}`
+          : 'px-3 py-1 rounded-xl text-xs font-medium border border-dashed border-slate-300 bg-white/75 text-slate-400 hover:text-slate-600 hover:border-slate-400 hover:bg-white transition cursor-pointer';
+      });
+
+      const leftCol = document.getElementById('sys-left-col');
+      const appCard = document.getElementById('sys-apparatus-card');
+      const curveCard = document.getElementById('sys-curve-card');
+      const rightCol = document.getElementById('sys-right-col');
+      const emptyHint = document.getElementById('sys-empty-hint');
+
+      const hasLeft = apparatus || curve;
+      appCard.classList.toggle('hidden', !apparatus);
+      curveCard.classList.toggle('hidden', !curve);
+      leftCol.classList.toggle('hidden', !hasLeft);
+      rightCol.classList.toggle('hidden', !guide);
+      emptyHint.classList.toggle('hidden', hasLeft || guide);
+
+      if (hasLeft && guide) {
+        leftCol.className = 'col-span-5 flex flex-col gap-4';
+        rightCol.className = 'col-span-7';
+      } else if (!hasLeft && guide) {
+        rightCol.className = 'col-span-12 max-w-4xl mx-auto w-full';
+      } else if (hasLeft && !guide) {
+        leftCol.className = (apparatus && curve)
+          ? 'col-span-12 grid grid-cols-2 gap-5 items-start'
+          : 'col-span-12 max-w-2xl mx-auto w-full flex flex-col gap-4';
+      }
+    }
+
+    // =========================================================================
+    // 5. 情境一～三渲染（裝置圖、進度條、漸進曲線、思考卡片）
+    // =========================================================================
+    function getCurrentVol() {
+      if (state.step === 0) return 0.00;
+      return state.stepVol[state.step];
+    }
+
+    function renderSystemView() {
+      const sys = SYSTEMS[state.sysId];
+      document.getElementById('sys-title').textContent = sys.title;
+
+      applyPanelLayout();
+      renderStepper();
+      updateApparatusAndCurve();
+      renderRightCard();
+    }
+
+    function renderStepper() {
+      const steps = [
+        { id: 0, label: '0. 找當量點' },
+        { id: 1, label: '1. 滴定前' },
+        { id: 2, label: '2. 當量點前' },
+        { id: 3, label: '3. 當量點' },
+        { id: 4, label: '4. 過當量點' }
+      ];
+      const unlocked = state.progress[state.sysId][0];
+
+      document.getElementById('sys-stepper').innerHTML = steps.map(s => {
+        const isActive = state.step === s.id;
+        const isLocked = s.id !== 0 && !unlocked;
+        const isDone = state.progress[state.sysId][s.id];
+        let cls = 'px-3.5 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition flex items-center gap-1 ';
+        if (isActive) {
+          cls += 'bg-sky-600/90 text-white shadow-xs';
+        } else if (isLocked) {
+          cls += 'bg-slate-100 text-slate-400 cursor-not-allowed';
+        } else if (isDone) {
+          cls += 'bg-emerald-500/15 text-emerald-800 border border-emerald-300/70 hover:bg-emerald-500/25';
+        } else {
+          cls += 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        }
+        return `<button onclick="${isLocked ? '' : `goStep(${s.id})`}" class="${cls}" ${isLocked ? 'disabled' : ''}>
+          ${isDone && !isActive ? '<span>✓</span>' : ''}${s.label}
+        </button>`;
+      }).join('');
+    }
+
+    function goStep(stepId) {
+      state.step = stepId;
+      resetScaffold();
+      if (state.progress[state.sysId][stepId] && stepId >= 1) {
+        const stg = SYSTEMS[state.sysId].stages[stepId];
+        state.scaffold.selectedSpecies = [...stg.correctSpecies];
+        state.scaffold.layer1Done = true;
+      }
+      renderSystemView();
+    }
+
+    function updateApparatusAndCurve() {
+      const sys = SYSTEMS[state.sysId];
+      const V = getCurrentVol();
+      const pH = calcExactPH(state.sysId, V);
+      const ind = INDICATORS[sys.defaultIndicator];
+      const cInfo = getIndicatorColor(sys.defaultIndicator, pH);
+      const phRevealed = state.step >= 1 && (state.scaffold.layer1Done || state.progress[state.sysId][state.step]);
+
+      // 標註框文字
+      document.getElementById('lbl-burette').innerHTML = sys.buretteLabel;
+      document.getElementById('lbl-burette-vol').textContent = `已滴入：${V.toFixed(2)} mL`;
+      document.getElementById('lbl-flask').innerHTML = sys.flaskLabel;
+      document.getElementById('lbl-flask-dot').style.background = cInfo.hex;
+      document.getElementById('lbl-flask-ind-text').textContent = `指示劑：${ind.name}（${cInfo.label}）`;
+
+      const phEl = document.getElementById('lbl-flask-ph');
+      if (phRevealed) {
+        phEl.textContent = `pH = ${pH.toFixed(2)}`;
+        phEl.classList.remove('hidden');
+      } else {
+        phEl.classList.add('hidden');
+      }
+
+      // 滴定管與錐形瓶液面高度與真實顯色（無灰色遮罩）
+      const bRatio = Math.max(0.42, 1 - V / 85);
+      const bH = 71 * bRatio;
+      const bY = 10 + (71 - bH);
+      document.getElementById('sys-burette-liq').setAttribute('y', bY.toFixed(1));
+      document.getElementById('sys-burette-liq').setAttribute('height', bH.toFixed(1));
+
+      const fH = 30 + Math.min(V, 40) * 0.72;
+      const fY = 200 - fH;
+      const flaskLiq = document.getElementById('sys-flask-liq');
+      flaskLiq.setAttribute('y', fY.toFixed(1));
+      flaskLiq.setAttribute('height', (fH + 6).toFixed(1));
+      flaskLiq.setAttribute('fill', cInfo.hex);
+
+      const meniscus = document.getElementById('sys-flask-meniscus');
+      meniscus.setAttribute('y1', fY.toFixed(1));
+      meniscus.setAttribute('y2', fY.toFixed(1));
+
+      // 微觀粒子按鈕狀態（完成第一層組成確認後啟用高亮）
+      const pBtn = document.getElementById('btn-toggle-particles');
+      if (phRevealed) {
+        pBtn.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 transition cursor-pointer';
+      } else {
+        pBtn.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-400 hover:bg-slate-100 transition cursor-pointer';
+      }
+
+      renderSystemCurve();
+    }
+
+    // 繪製情境一～三的漸進式滴定曲線（未解題前保持空白座標防劇透）
+    function renderSystemCurve() {
+      const svg = document.getElementById('sys-curve-svg');
+      const sysId = state.sysId;
+      const prog = state.progress[sysId];
+      const padL = 42, padR = 16, padT = 18, padB = 34;
+      const W = 420, H = 245;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxV = 45;
+
+      const xOf = v => padL + (v / maxV) * plotW;
+      const yOf = ph => padT + ((14 - ph) / 14) * plotH;
+
+      let html = '';
+
+      // 格線與刻度
+      for (let ph = 0; ph <= 14; ph += 2) {
+        const y = yOf(ph);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="#64748b">${ph}</text>`;
+      }
+      for (let v = 0; v <= 40; v += 10) {
+        const x = xOf(v);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#e2e8f0" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${H - padB + 14}" text-anchor="middle" font-size="10" fill="#64748b">${v}</text>`;
+      }
+
+      // 座標軸
+      html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#475569" stroke-width="1.5"/>`;
+      html += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#475569" stroke-width="1.5"/>`;
+      html += `<text x="12" y="${padT + plotH / 2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569" transform="rotate(-90 12 ${padT + plotH / 2})">pH</text>`;
+      html += `<text x="${padL + plotW / 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">加入 ${SYSTEMS[sysId].titrantName} 體積 (mL)</text>`;
+
+      // 若已完成步驟 0，標出當量點垂直虛線
+      if (prog[0]) {
+        const xEq = xOf(V_EQ);
+        html += `<line x1="${xEq}" y1="${padT}" x2="${xEq}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+        html += `<text x="${xEq}" y="${padT - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">當量點 25.00 mL</text>`;
+      }
+
+      // 決定已解鎖的最高曲線區段
+      const done1 = prog[1] || (state.step === 1 && state.scaffold.layer1Done);
+      const done2 = prog[2] || (state.step === 2 && state.scaffold.layer1Done);
+      const done3 = prog[3] || (state.step === 3 && state.scaffold.layer1Done);
+      const done4 = prog[4] || (state.step === 4 && state.scaffold.layer1Done);
+
+      const drawSeg = (vStart, vEnd) => {
+        let pts = [];
+        const steps = 60;
+        for (let i = 0; i <= steps; i++) {
+          const v = vStart + (vEnd - vStart) * (i / steps);
+          pts.push(`${xOf(v).toFixed(1)},${yOf(calcExactPH(sysId, v)).toFixed(1)}`);
+        }
+        return `<polyline fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" points="${pts.join(' ')}"/>`;
+      };
+
+      if (done2) html += drawSeg(0, 24.9);
+      if (done3) html += drawSeg(24.9, 25.0);
+      if (done4) html += drawSeg(25.0, 42.0);
+
+      // 繪製各已完成階段的代表點
+      const pointsToDraw = [];
+      if (done1) pointsToDraw.push({ s: 1, v: 0.00 });
+      if (done2) pointsToDraw.push({ s: 2, v: state.stepVol[2] });
+      if (done3) pointsToDraw.push({ s: 3, v: 25.00 });
+      if (done4) pointsToDraw.push({ s: 4, v: state.stepVol[4] });
+
+      pointsToDraw.forEach(pt => {
+        const ph = calcExactPH(sysId, pt.v);
+        const cx = xOf(pt.v);
+        const cy = yOf(ph);
+        const isCurrent = state.step === pt.s;
+        html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isCurrent ? 5.2 : 3.8}" fill="${isCurrent ? '#ef4444' : '#0284c7'}" stroke="#ffffff" stroke-width="1.6"/>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // 渲染右側引導思考卡片
+    function renderRightCard() {
+      const card = document.getElementById('sys-right-card');
+      const sys = SYSTEMS[state.sysId];
+
+      // ---------- 步驟 0：找當量點 ----------
+      if (state.step === 0) {
+        const solved = state.progress[state.sysId][0];
+        card.innerHTML = `
+          <div class="fade-in space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-xl font-extrabold text-slate-800">步驟 0・請先計算出當量點在哪裡</h3>
+              <button onclick="toggleHint()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 ${state.scaffold.showHint ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'}">
+                <span>💡</span><span>思考提示</span>
+              </button>
+            </div>
+
+            ${state.scaffold.showHint ? `
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed fade-in">
+                ${sys.step0Hint}
+              </div>
+            ` : ''}
+
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 border-l-4 ${sys.accentBorder} shadow-2xs">
+              <div class="text-xs font-bold text-slate-400 mb-1">化學反應式</div>
+              <div class="text-base font-extrabold text-slate-800 tracking-wide inline-block whitespace-nowrap">${sys.equation}</div>
+            </div>
+
+            <p class="text-sm text-slate-700 leading-relaxed">${sys.step0Desc}</p>
+
+            <div class="pt-1">
+              <div class="text-sm font-bold text-slate-700 mb-2">到達當量點所需的滴定液體積：</div>
+              <div class="flex items-center gap-2.5">
+                <input id="input-eq-vol" type="number" step="0.01" placeholder="請輸入數值"
+                  value="${solved ? '25.00' : ''}"
+                  onkeydown="if(event.key==='Enter') checkStep0()"
+                  class="w-36 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                <span class="text-sm font-semibold text-slate-500">mL</span>
+                <button onclick="checkStep0()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-xs transition">
+                  檢查答案
+                </button>
+              </div>
+              <div id="step0-feedback" class="mt-3">
+                ${solved ? `
+                  <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 fade-in">
+                    <span class="text-sm font-bold text-emerald-800">🎉 答對了！當量點為 25.00 mL。</span>
+                    <button onclick="goStep(1)" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0">
+                      進入階段 1：滴定前 →
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ---------- 階段 1 ~ 4 ----------
+      const step = state.step;
+      const stg = sys.stages[step];
+      const V = getCurrentVol();
+      const pH = calcExactPH(state.sysId, V);
+      const l1Done = state.scaffold.layer1Done;
+
+      // 單行滴定用量列（僅階段 2 與階段 4 顯示）
+      let volControlHTML = '';
+      if (step === 2 || step === 4) {
+        const presets = step === 2
+          ? [
+              { v: 10.0, label: '10.0 mL' },
+              { v: 12.5, label: '12.5 mL (半當量點)' },
+              { v: 24.9, label: '24.9 mL (前一滴)' }
+            ]
+          : [
+              { v: 25.1, label: '25.1 mL (後一滴)' },
+              { v: 30.0, label: '30.0 mL' },
+              { v: 40.0, label: '40.0 mL' }
+            ];
+        volControlHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-700">輸入滴定用量：</span>
+            <span class="text-slate-500 font-medium">預設</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${presets.map(p => {
+                const active = Math.abs(V - p.v) < 0.005;
+                return `<button onclick="setStageVol(${p.v})" class="px-2.5 py-1 rounded-lg font-semibold border transition ${active ? 'bg-sky-50 border-sky-400 text-sky-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'}">${p.label}</button>`;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <span class="text-slate-500 font-medium">自訂</span>
+              <input id="input-stage-vol" type="number" step="0.1" value="${V.toFixed(2)}"
+                onkeydown="if(event.key==='Enter') applyCustomVol()"
+                class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-sky-700 text-center focus:outline-none focus:ring-2 focus:ring-sky-400">
+              <span class="text-slate-500">mL</span>
+              <button onclick="applyCustomVol()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold transition">確認</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 粒子按鈕列
+      const speciesBtns = sys.speciesPool.map(sp => {
+        const selected = state.scaffold.selectedSpecies.includes(sp.id);
+        let cls = 'px-4 py-2 rounded-xl text-sm font-bold border transition ';
+        if (l1Done) {
+          cls += selected
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-800 cursor-default'
+            : 'bg-slate-50 border-slate-200 text-slate-400 opacity-60 cursor-default';
+        } else {
+          cls += selected
+            ? 'bg-sky-50 border-sky-500 text-sky-800 shadow-2xs cursor-pointer'
+            : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-sky-50/40 cursor-pointer';
+        }
+        return `<button onclick="${l1Done ? '' : `toggleSpecies('${sp.id}')`}" class="${cls}">${sp.label}</button>`;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="fade-in space-y-4">
+          <!-- 標題列與思考提示燈泡 -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-xs font-bold">階段 ${step} / 4</span>
+              <h3 class="text-lg font-extrabold text-slate-800">${stg.name}（V = ${V.toFixed(2)} mL）</h3>
+            </div>
+            <button onclick="toggleHint()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 ${state.scaffold.showHint ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'}">
+              <span>💡</span><span>思考提示</span>
+            </button>
+          </div>
+
+          ${state.scaffold.showHint ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed fade-in">
+              ${stg.hint}
+            </div>
+          ` : ''}
+
+          ${volControlHTML}
+
+          <!-- 第一層思考：確認組成粒子 -->
+          <div class="p-4 rounded-2xl border ${l1Done ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'} space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold ${l1Done ? 'text-emerald-700' : 'text-sky-700'}">
+                ${l1Done ? '✓ 第一層思考完成' : '第一層思考'}
+              </div>
+            </div>
+            <p class="text-sm font-medium text-slate-700">請選出錐形瓶溶液內主要存在的組成粒子？</p>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              ${speciesBtns}
+              ${!l1Done ? `
+                <button onclick="checkLayer1()" class="ml-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition">
+                  確認組成
+                </button>
+              ` : ''}
+            </div>
+
+            ${state.scaffold.layer1Err ? `
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium fade-in">
+                ⚠️ ${state.scaffold.layer1Err}
+              </div>
+            ` : ''}
+
+            ${l1Done ? `
+              <div class="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-xs text-slate-700 space-y-1.5 leading-relaxed fade-in">
+                <div class="font-bold text-emerald-800">✅ 組成正確！粒子酸鹼性影響分析：</div>
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 mr-1.5 align-middle"></span><strong class="text-emerald-900">會影響 pH 值的粒子：</strong>${stg.analysis.affect}</div>
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-600 mr-1.5 align-middle"></span><strong class="text-slate-800">不會影響 pH 值的粒子：</strong>${stg.analysis.noAffect}</div>
+                <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 mr-1.5 align-middle"></span><strong class="text-slate-800">溶劑 H<sub>2</sub>O：</strong>呈中性。</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 第二層：計量細節與 pH 揭曉 -->
+          ${l1Done ? `
+            <div class="p-4 rounded-2xl border border-sky-200 bg-sky-50/20 space-y-3 fade-in">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-sky-900">第二層：計量細節與 pH 揭曉</div>
+                ${step < 4 ? `
+                  <button onclick="goStep(${step + 1})" class="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition">
+                    前往下一階段 →
+                  </button>
+                ` : ''}
+              </div>
+              ${buildCalculationHTML(sys, step, V, pH)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // 建構對齊式反應計量表（第一列即完整反應式，下方數值直接對齊各物質）
+    function buildReactionTable(cols, rows, unitLabel) {
+      // cols: array of { text, isOp? }
+      // rows: array of { label, bold?, vals: array aligned with non-op cols }
+      let theadCells = `<th class="py-2 px-3 text-left font-bold text-slate-600 bg-slate-100/90 whitespace-nowrap">${unitLabel}</th>`;
+      cols.forEach(c => {
+        if (c.isOp) {
+          theadCells += `<th class="py-2 px-1 text-center font-bold text-slate-400 bg-slate-100/90">${c.text}</th>`;
+        } else {
+          theadCells += `<th class="py-2 px-2.5 text-center font-extrabold text-slate-800 bg-slate-100/90 whitespace-nowrap">${c.text}</th>`;
+        }
+      });
+
+      let tbodyRows = rows.map(r => {
+        let idx = 0;
+        let tds = `<td class="py-2 px-3 text-left ${r.bold ? 'font-bold text-slate-800' : 'text-slate-500'} whitespace-nowrap">${r.label}</td>`;
+        cols.forEach(c => {
+          if (c.isOp) {
+            tds += `<td class="py-2 px-1 text-center text-slate-300"></td>`;
+          } else {
+            const valObj = r.vals[idx++];
+            const valText = typeof valObj === 'object' ? valObj.text : valObj;
+            const valCls = typeof valObj === 'object' && valObj.cls ? valObj.cls : (r.bold ? 'font-bold text-slate-800' : 'text-slate-700');
+            tds += `<td class="py-2 px-2.5 text-center ${valCls} whitespace-nowrap">${valText}</td>`;
+          }
+        });
+        return `<tr class="${r.bold ? 'bg-slate-50/80 border-t border-slate-200' : 'bg-white'}">${tds}</tr>`;
+      }).join('');
+
+      return `
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs border-collapse">
+            <thead class="border-b border-slate-200"><tr>${theadCells}</tr></thead>
+            <tbody class="divide-y divide-slate-100">${tbodyRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // 產生各階段完整反應式推導、ICE 平衡表與對數換算步驟
+    function buildCalculationHTML(sys, step, V, pH) {
+      const nA = C_ANALYTE * V_ANALYTE; // 2.50 mmol
+      const nT = C_TITRANT * V;
+      const Vt = V_ANALYTE + V;
+      const frac = (num, den) => `<span class="chem-frac"><span class="chem-frac-num">${num}</span><span class="chem-frac-den">${den}</span></span>`;
+
+      // ---------------- 1. 強酸 + 強鹼 ----------------
+      if (sys.id === 'sa_sb') {
+        if (step === 1) {
+          const tbl = buildReactionTable(
+            [{ text: 'HCl(aq)' }, { text: '→', isOp: true }, { text: 'H<sup>+</sup>(aq)' }, { text: '+', isOp: true }, { text: 'Cl<sup>-</sup>(aq)' }],
+            [
+              { label: '初濃度', vals: ['0.10', '0', '0'] },
+              { label: '解離量', vals: [{ text: '−0.10', cls: 'text-rose-600' }, { text: '+0.10', cls: 'text-emerald-600' }, { text: '+0.10', cls: 'text-emerald-600' }] },
+              { label: '平衡濃度', bold: true, vals: ['0', '0.10', '0.10'] }
+            ],
+            '濃度 (M)'
+          );
+          return `
+            ${tbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>HCl 為強酸，在水中幾乎 100% 完全解離：[H<sup>+</sup>] = <strong>0.10 M = 1.00 × 10<sup>−1</sup> M</strong></div>
+              ${buildLogStepsHTML(0.10, 'H')}
+            </div>`;
+        }
+
+        const rxn = Math.min(nA, nT);
+        const remA = Math.max(0, nA - rxn);
+        const remT = Math.max(0, nT - rxn);
+        const stoichTbl = buildReactionTable(
+          [{ text: 'HCl' }, { text: '+', isOp: true }, { text: 'NaOH' }, { text: '→', isOp: true }, { text: 'NaCl' }, { text: '+', isOp: true }, { text: 'H<sub>2</sub>O' }],
+          [
+            { label: '反應前', vals: [nA.toFixed(2), nT.toFixed(2), '0.00', '—'] },
+            { label: '反應量', vals: [{ text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `+${rxn.toFixed(2)}`, cls: 'text-emerald-600' }, '—'] },
+            { label: '反應後', bold: true, vals: [remA.toFixed(2), remT.toFixed(2), rxn.toFixed(2), '—'] }
+          ],
+          '毫莫耳數 (mmol)'
+        );
+
+        if (step === 2) {
+          const cH = remA / Vt;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>剩餘 HCl 除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 (${V_ANALYTE.toFixed(2)} + ${V.toFixed(2)} = ${Vt.toFixed(2)} mL)</span>：</div>
+              <div>[H<sup>+</sup>] = ${frac(remA.toFixed(2) + ' mmol', Vt.toFixed(2) + ' mL')} = <strong>${formatSci(cH)} M</strong></div>
+              ${buildLogStepsHTML(cH, 'H')}
+            </div>`;
+        }
+
+        if (step === 3) {
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>HCl 與 NaOH 恰好完全中和，生成的 NaCl 不水解，25°C 時由純水自解離維持中性：</div>
+              <div>[H<sup>+</sup>] = [OH<sup>-</sup>] = <strong>1.00 × 10<sup>−7</sup> M</strong></div>
+              ${buildLogStepsHTML(1.0e-7, 'H', '（中性）')}
+            </div>`;
+        }
+
+        if (step === 4) {
+          const cOH = remT / Vt;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>過量 NaOH 除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 (${V_ANALYTE.toFixed(2)} + ${V.toFixed(2)} = ${Vt.toFixed(2)} mL)</span>：</div>
+              <div>[OH<sup>-</sup>] = ${frac(remT.toFixed(2) + ' mmol', Vt.toFixed(2) + ' mL')} = <strong>${formatSci(cOH)} M</strong></div>
+              ${buildLogStepsHTML(cOH, 'OH')}
+            </div>`;
+        }
+      }
+
+      // ---------------- 2. 強酸 + 弱鹼 ----------------
+      if (sys.id === 'sa_wb') {
+        if (step === 1) {
+          const oh = Math.sqrt(C_ANALYTE * KB);
+          const iceTbl = buildReactionTable(
+            [{ text: 'NH<sub>3</sub>(aq)' }, { text: '+', isOp: true }, { text: 'H<sub>2</sub>O(l)' }, { text: '⇌', isOp: true }, { text: 'NH<sub>4</sub><sup>+</sup>(aq)' }, { text: '+', isOp: true }, { text: 'OH<sup>-</sup>(aq)' }],
+            [
+              { label: '初濃度', vals: ['0.10', '—', '0', '0'] },
+              { label: '變化量', vals: [{ text: '−x', cls: 'text-rose-600' }, '—', { text: '+x', cls: 'text-emerald-600' }, { text: '+x', cls: 'text-emerald-600' }] },
+              { label: '平衡濃度', bold: true, vals: ['0.10 − x', '—', 'x', 'x'] }
+            ],
+            '濃度 (M)'
+          );
+          return `
+            ${iceTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2">
+              <div>依解離平衡常數：K<sub>b</sub> = ${frac('[NH<sub>4</sub><sup>+</sup>][OH<sup>-</sup>]', '[NH<sub>3</sub>]')} = ${frac('x<sup>2</sup>', '0.10 − x')} ≈ ${frac('x<sup>2</sup>', '0.10')} = 1.8 × 10<sup>−5</sup></div>
+              <div>解得 [OH<sup>-</sup>] = x = √(0.10 × 1.8 × 10<sup>−5</sup>) = <strong>${formatSci(oh)} M</strong></div>
+              ${buildLogStepsHTML(oh, 'OH')}
+            </div>`;
+        }
+
+        const rxn = Math.min(nA, nT);
+        const remA = Math.max(0, nA - rxn);
+        const remT = Math.max(0, nT - rxn);
+        const stoichTbl = buildReactionTable(
+          [{ text: 'NH<sub>3</sub>' }, { text: '+', isOp: true }, { text: 'HCl' }, { text: '→', isOp: true }, { text: 'NH<sub>4</sub>Cl' }],
+          [
+            { label: '反應前', vals: [nA.toFixed(2), nT.toFixed(2), '0.00'] },
+            { label: '反應量', vals: [{ text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `+${rxn.toFixed(2)}`, cls: 'text-emerald-600' }] },
+            { label: '反應後', bold: true, vals: [remA.toFixed(2), remT.toFixed(2), rxn.toFixed(2)] }
+          ],
+          '毫莫耳數 (mmol)'
+        );
+
+        if (step === 2) {
+          const oh = KB * (remA / rxn);
+          const isHalf = Math.abs(V - 12.5) < 0.01;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2">
+              ${isHalf ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">⭐ 半當量點特寫：此時 n(NH<sub>3</sub>) = n(NH<sub>4</sub><sup>+</sup>)，兩者比值為 1，直接得出 [OH<sup>-</sup>] = K<sub>b</sub> = 1.8 × 10<sup>−5</sup> M（具最佳緩衝能力）。</div>` : ''}
+              <div>反應後弱鹼與共軛酸共存（緩衝溶液），列出解離平衡式：<span class="inline-block whitespace-nowrap font-bold text-slate-800">NH<sub>3</sub>(aq) + H<sub>2</sub>O(l) ⇌ NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>-</sup>(aq)</span></div>
+              <div>K<sub>b</sub> = ${frac('[NH<sub>4</sub><sup>+</sup>][OH<sup>-</sup>]', '[NH<sub>3</sub>]')} ⇒ [OH<sup>-</sup>] = K<sub>b</sub> × ${frac('n(NH<sub>3</sub>)', 'n(NH<sub>4</sub><sup>+</sup>)')} = 1.8 × 10<sup>−5</sup> × ${frac(remA.toFixed(2), rxn.toFixed(2))} = <strong>${formatSci(oh)} M</strong></div>
+              ${buildLogStepsHTML(oh, 'OH')}
+            </div>`;
+        }
+
+        if (step === 3) {
+          const cSalt = rxn / Vt; // 0.05 M
+          const kh = KW / KB;
+          const cH = Math.sqrt(cSalt * kh);
+          const hydTbl = buildReactionTable(
+            [{ text: 'NH<sub>4</sub><sup>+</sup>(aq)' }, { text: '+', isOp: true }, { text: 'H<sub>2</sub>O(l)' }, { text: '⇌', isOp: true }, { text: 'NH<sub>3</sub>(aq)' }, { text: '+', isOp: true }, { text: 'H<sub>3</sub>O<sup>+</sup>(aq)' }],
+            [
+              { label: '初濃度', vals: [cSalt.toFixed(2), '—', '0', '0'] },
+              { label: '變化量', vals: [{ text: '−y', cls: 'text-rose-600' }, '—', { text: '+y', cls: 'text-emerald-600' }, { text: '+y', cls: 'text-emerald-600' }] },
+              { label: '平衡濃度', bold: true, vals: [`${cSalt.toFixed(2)} − y`, '—', 'y', 'y'] }
+            ],
+            '水解濃度 (M)'
+          );
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2.5">
+              <div>先算正鹽濃度（除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 25.00 + 25.00 = 50.00 mL</span>）：[NH<sub>4</sub><sup>+</sup>] = ${frac('2.50 mmol', '50.00 mL')} = <strong>0.05 M</strong></div>
+              ${hydTbl}
+              <div>K<sub>a</sub> = ${frac('K<sub>w</sub>', 'K<sub>b</sub>')} = ${frac('1.0 × 10<sup>−14</sup>', '1.8 × 10<sup>−5</sup>')} = ${formatSci(kh)} ≈ ${frac('y<sup>2</sup>', '0.05')}</div>
+              <div>解得 [H<sup>+</sup>] = y = √(0.05 × ${formatSci(kh)}) = <strong>${formatSci(cH)} M</strong></div>
+              ${buildLogStepsHTML(cH, 'H', '（當量點呈酸性）')}
+            </div>`;
+        }
+
+        if (step === 4) {
+          const cH = remT / Vt;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>過量 HCl 除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 (${V_ANALYTE.toFixed(2)} + ${V.toFixed(2)} = ${Vt.toFixed(2)} mL)</span>：</div>
+              <div>[H<sup>+</sup>] = ${frac(remT.toFixed(2) + ' mmol', Vt.toFixed(2) + ' mL')} = <strong>${formatSci(cH)} M</strong></div>
+              ${buildLogStepsHTML(cH, 'H')}
+            </div>`;
+        }
+      }
+
+      // ---------------- 3. 強鹼 + 弱酸 ----------------
+      if (sys.id === 'wa_sb') {
+        if (step === 1) {
+          const cH = Math.sqrt(C_ANALYTE * KA);
+          const iceTbl = buildReactionTable(
+            [{ text: 'CH<sub>3</sub>COOH(aq)' }, { text: '⇌', isOp: true }, { text: 'CH<sub>3</sub>COO<sup>-</sup>(aq)' }, { text: '+', isOp: true }, { text: 'H<sup>+</sup>(aq)' }],
+            [
+              { label: '初濃度', vals: ['0.10', '0', '0'] },
+              { label: '變化量', vals: [{ text: '−x', cls: 'text-rose-600' }, { text: '+x', cls: 'text-emerald-600' }, { text: '+x', cls: 'text-emerald-600' }] },
+              { label: '平衡濃度', bold: true, vals: ['0.10 − x', 'x', 'x'] }
+            ],
+            '濃度 (M)'
+          );
+          return `
+            ${iceTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2">
+              <div>依解離平衡常數：K<sub>a</sub> = ${frac('[CH<sub>3</sub>COO<sup>-</sup>][H<sup>+</sup>]', '[CH<sub>3</sub>COOH]')} = ${frac('x<sup>2</sup>', '0.10 − x')} ≈ ${frac('x<sup>2</sup>', '0.10')} = 1.8 × 10<sup>−5</sup></div>
+              <div>解得 [H<sup>+</sup>] = x = √(0.10 × 1.8 × 10<sup>−5</sup>) = <strong>${formatSci(cH)} M</strong></div>
+              ${buildLogStepsHTML(cH, 'H')}
+            </div>`;
+        }
+
+        const rxn = Math.min(nA, nT);
+        const remA = Math.max(0, nA - rxn);
+        const remT = Math.max(0, nT - rxn);
+        const stoichTbl = buildReactionTable(
+          [{ text: 'CH<sub>3</sub>COOH' }, { text: '+', isOp: true }, { text: 'NaOH' }, { text: '→', isOp: true }, { text: 'CH<sub>3</sub>COONa' }, { text: '+', isOp: true }, { text: 'H<sub>2</sub>O' }],
+          [
+            { label: '反應前', vals: [nA.toFixed(2), nT.toFixed(2), '0.00', '—'] },
+            { label: '反應量', vals: [{ text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `−${rxn.toFixed(2)}`, cls: 'text-rose-600' }, { text: `+${rxn.toFixed(2)}`, cls: 'text-emerald-600' }, '—'] },
+            { label: '反應後', bold: true, vals: [remA.toFixed(2), remT.toFixed(2), rxn.toFixed(2), '—'] }
+          ],
+          '毫莫耳數 (mmol)'
+        );
+
+        if (step === 2) {
+          const cH = KA * (remA / rxn);
+          const isHalf = Math.abs(V - 12.5) < 0.01;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2">
+              ${isHalf ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">⭐ 半當量點特寫：此時 n(CH<sub>3</sub>COOH) = n(CH<sub>3</sub>COO<sup>-</sup>)，兩者比值為 1，直接得出 [H<sup>+</sup>] = K<sub>a</sub> = 1.8 × 10<sup>−5</sup> M（具最佳緩衝能力）。</div>` : ''}
+              <div>反應後弱酸與共軛鹼共存（緩衝溶液），列出解離平衡式：<span class="inline-block whitespace-nowrap font-bold text-slate-800">CH<sub>3</sub>COOH(aq) ⇌ CH<sub>3</sub>COO<sup>-</sup>(aq) + H<sup>+</sup>(aq)</span></div>
+              <div>K<sub>a</sub> = ${frac('[CH<sub>3</sub>COO<sup>-</sup>][H<sup>+</sup>]', '[CH<sub>3</sub>COOH]')} ⇒ [H<sup>+</sup>] = K<sub>a</sub> × ${frac('n(CH<sub>3</sub>COOH)', 'n(CH<sub>3</sub>COO<sup>-</sup>)')} = 1.8 × 10<sup>−5</sup> × ${frac(remA.toFixed(2), rxn.toFixed(2))} = <strong>${formatSci(cH)} M</strong></div>
+              ${buildLogStepsHTML(cH, 'H')}
+            </div>`;
+        }
+
+        if (step === 3) {
+          const cSalt = rxn / Vt; // 0.05 M
+          const kh = KW / KA;
+          const cOH = Math.sqrt(cSalt * kh);
+          const hydTbl = buildReactionTable(
+            [{ text: 'CH<sub>3</sub>COO<sup>-</sup>(aq)' }, { text: '+', isOp: true }, { text: 'H<sub>2</sub>O(l)' }, { text: '⇌', isOp: true }, { text: 'CH<sub>3</sub>COOH(aq)' }, { text: '+', isOp: true }, { text: 'OH<sup>-</sup>(aq)' }],
+            [
+              { label: '初濃度', vals: [cSalt.toFixed(2), '—', '0', '0'] },
+              { label: '變化量', vals: [{ text: '−y', cls: 'text-rose-600' }, '—', { text: '+y', cls: 'text-emerald-600' }, { text: '+y', cls: 'text-emerald-600' }] },
+              { label: '平衡濃度', bold: true, vals: [`${cSalt.toFixed(2)} − y`, '—', 'y', 'y'] }
+            ],
+            '水解濃度 (M)'
+          );
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-2.5">
+              <div>先算正鹽濃度（除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 25.00 + 25.00 = 50.00 mL</span>）：[CH<sub>3</sub>COO<sup>-</sup>] = ${frac('2.50 mmol', '50.00 mL')} = <strong>0.05 M</strong></div>
+              ${hydTbl}
+              <div>K<sub>b</sub> = ${frac('K<sub>w</sub>', 'K<sub>a</sub>')} = ${frac('1.0 × 10<sup>−14</sup>', '1.8 × 10<sup>−5</sup>')} = ${formatSci(kh)} ≈ ${frac('y<sup>2</sup>', '0.05')}</div>
+              <div>解得 [OH<sup>-</sup>] = y = √(0.05 × ${formatSci(kh)}) = <strong>${formatSci(cOH)} M</strong></div>
+              ${buildLogStepsHTML(cOH, 'OH', '（當量點呈鹼性）')}
+            </div>`;
+        }
+
+        if (step === 4) {
+          const cOH = remT / Vt;
+          return `
+            ${stoichTbl}
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 space-y-1.5">
+              <div>過量 NaOH 除以 <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">總體積 (${V_ANALYTE.toFixed(2)} + ${V.toFixed(2)} = ${Vt.toFixed(2)} mL)</span>：</div>
+              <div>[OH<sup>-</sup>] = ${frac(remT.toFixed(2) + ' mmol', Vt.toFixed(2) + ' mL')} = <strong>${formatSci(cOH)} M</strong></div>
+              ${buildLogStepsHTML(cOH, 'OH')}
+            </div>`;
+        }
+      }
+
+      return '';
+    }
+
+    // =========================================================================
+    // 6. 情境一～三互動事件
+    // =========================================================================
+    function toggleHint() {
+      state.scaffold.showHint = !state.scaffold.showHint;
+      renderRightCard();
+    }
+
+    function checkStep0() {
+      const inp = document.getElementById('input-eq-vol');
+      const val = parseFloat(inp.value);
+      const fb = document.getElementById('step0-feedback');
+      if (isNaN(val)) {
+        fb.innerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">請輸入有效的數字。</div>`;
+        return;
+      }
+      if (Math.abs(val - V_EQ) <= 0.05) {
+        state.progress[state.sysId][0] = true;
+        renderSystemView();
+      } else {
+        fb.innerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">再算算看喔！利用 a × C<sub>酸</sub> × V<sub>酸</sub> = b × C<sub>鹼</sub> × V<sub>鹼</sub>，可點上方「💡 思考提示」查看算式。</div>`;
+      }
+    }
+
+    function setStageVol(v) {
+      state.stepVol[state.step] = v;
+      updateApparatusAndCurve();
+      renderRightCard();
+    }
+
+    function applyCustomVol() {
+      const inp = document.getElementById('input-stage-vol');
+      const v = parseFloat(inp.value);
+      if (isNaN(v)) return;
+      if (state.step === 2) {
+        if (v <= 0 || v >= V_EQ) {
+          state.scaffold.layer1Err = '「當量點前」請輸入介於 0.01 ~ 24.99 mL 之間的體積。';
+          renderRightCard();
+          return;
+        }
+      } else if (state.step === 4) {
+        if (v <= V_EQ || v > 50) {
+          state.scaffold.layer1Err = '「過當量點」請輸入介於 25.01 ~ 50.00 mL 之間的體積。';
+          renderRightCard();
+          return;
+        }
+      }
+      state.scaffold.layer1Err = '';
+      state.stepVol[state.step] = Number(v.toFixed(2));
+      updateApparatusAndCurve();
+      renderRightCard();
+    }
+
+    function toggleSpecies(spId) {
+      const arr = state.scaffold.selectedSpecies;
+      const i = arr.indexOf(spId);
+      if (i >= 0) arr.splice(i, 1);
+      else arr.push(spId);
+      state.scaffold.layer1Err = '';
+      renderRightCard();
+    }
+
+    function checkLayer1() {
+      const stg = SYSTEMS[state.sysId].stages[state.step];
+      const sel = [...state.scaffold.selectedSpecies].sort();
+      const cor = [...stg.correctSpecies].sort();
+      if (sel.length === 0) {
+        state.scaffold.layer1Err = '請先點選至少一種粒子喔！';
+        renderRightCard();
+        return;
+      }
+      if (sel.length === cor.length && sel.every((v, i) => v === cor[i])) {
+        state.scaffold.layer1Done = true;
+        state.scaffold.layer1Err = '';
+        state.progress[state.sysId][state.step] = true;
+        renderSystemView();
+      } else {
+        state.scaffold.layer1Err = '組成還差一點點！請想想酸鹼中和反應後，哪些物質被消耗、哪些物質剩餘或新生成（可點「💡 思考提示」）。';
+        renderRightCard();
+      }
+    }
+
+    // =========================================================================
+    // 7. 微觀粒子視窗 Modal
+    // =========================================================================
+    function openParticleModal() {
+      const sys = SYSTEMS[state.sysId];
+      const phRevealed = state.step >= 1 && (state.scaffold.layer1Done || state.progress[state.sysId][state.step]);
+      const body = document.getElementById('particle-modal-body');
+      const cap = document.getElementById('particle-modal-caption');
+
+      if (!phRevealed) {
+        body.innerHTML = `<div class="text-sm text-slate-500 text-center py-6">🔒 請先完成右側「第一層思考：確認溶液組成粒子」，即可展開微觀粒子示意圖！</div>`;
+        cap.textContent = '';
+      } else {
+        const stg = sys.stages[state.step];
+        const colorMap = {
+          'H+': 'bg-rose-500 text-white',
+          'OH-': 'bg-blue-500 text-white',
+          'Na+': 'bg-slate-400 text-white',
+          'Cl-': 'bg-emerald-500 text-white',
+          'NH3': 'bg-amber-400 text-slate-900',
+          'NH4+': 'bg-orange-500 text-white',
+          'CH3COOH': 'bg-teal-500 text-white',
+          'CH3COO-': 'bg-violet-500 text-white'
+        };
+        let pills = [];
+        stg.correctSpecies.forEach(spId => {
+          const spObj = sys.speciesPool.find(x => x.id === spId);
+          const count = (spId === 'H+' || spId === 'OH-') ? 3 : 4;
+          for (let i = 0; i < count; i++) {
+            pills.push(`<span class="px-3 py-1.5 rounded-full text-xs font-extrabold shadow-xs ${colorMap[spId] || 'bg-slate-500 text-white'}">${spObj.label}</span>`);
+          }
+        });
+        body.innerHTML = pills.join('');
+        cap.innerHTML = `目前階段（${stg.name}，V = ${getCurrentVol().toFixed(2)} mL）瓶內主要溶質粒子示意（溶劑 H<sub>2</sub>O 省略）。`;
+      }
+      document.getElementById('particle-modal').classList.remove('hidden');
+    }
+
+    function closeParticleModal() {
+      document.getElementById('particle-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 8. 情境四：滴定曲線與指示劑模擬實驗室
+    // =========================================================================
+    function initCurveLabLogs() {
+      const cl = state.curveLab;
+      const pH0 = calcExactPH(cl.sysId, 0);
+      cl.logs = [{ vol: 0.0, pH: pH0 }];
+    }
+
+    function setCurveLabSystem(sysId) {
+      state.curveLab.sysId = sysId;
+      state.curveLab.vol = 0.0;
+      initCurveLabLogs();
+      renderCurveLab();
+    }
+
+    function setCurveLabIndicator(indId) {
+      state.curveLab.indId = indId;
+      renderCurveLab();
+    }
+
+    function addCurveLabVol(delta) {
+      const next = Math.max(0, Math.min(40, Number((state.curveLab.vol + delta).toFixed(1))));
+      setCurveLabVol(next, true);
+    }
+
+    function setCurveLabVol(v, recordLog) {
+      const cl = state.curveLab;
+      cl.vol = Math.max(0, Math.min(40, Number(v.toFixed(1))));
+      if (recordLog) {
+        const last = cl.logs[cl.logs.length - 1];
+        if (!last || Math.abs(last.vol - cl.vol) > 0.001) {
+          cl.logs.push({ vol: cl.vol, pH: calcExactPH(cl.sysId, cl.vol) });
+        }
+      }
+      renderCurveLab();
+    }
+
+    function toggleCurveLabRef(checked) {
+      state.curveLab.showRef = checked;
+      renderCurveLabSVG();
+    }
+
+    function renderCurveLab() {
+      const cl = state.curveLab;
+      const sys = SYSTEMS[cl.sysId];
+      const ind = INDICATORS[cl.indId];
+      const pH = calcExactPH(cl.sysId, cl.vol);
+      const cInfo = getIndicatorColor(cl.indId, pH);
+
+      // 系統切換按鈕樣式
+      ['sa_sb', 'sa_wb', 'wa_sb'].forEach(id => {
+        const btn = document.getElementById('cl-tab-' + id);
+        btn.className = id === cl.sysId
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-xs transition'
+          : 'px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      // 上方指示劑切換工具列（名稱在上，顏色條兩側標示變色 pH）
+      document.getElementById('cl-indicator-list').innerHTML = Object.values(INDICATORS).map(item => {
+        const active = item.id === cl.indId;
+        return `
+          <button onclick="setCurveLabIndicator('${item.id}')"
+            class="px-3 py-1.5 rounded-xl border text-left transition ${active ? 'bg-white border-amber-400 ring-2 ring-amber-200/80 shadow-xs' : 'bg-white/75 border-slate-200 hover:bg-white hover:border-slate-300'}">
+            <div class="text-xs font-bold ${active ? 'text-slate-900' : 'text-slate-700'} text-center mb-1">${item.name}</div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold text-slate-500">${item.range[0].toFixed(1)}</span>
+              <span class="w-16 h-2.5 rounded-full border border-slate-200 inline-block" style="background:${item.gradCss}"></span>
+              <span class="text-[10px] font-bold text-slate-500">${item.range[1].toFixed(1)}</span>
+            </div>
+          </button>`;
+      }).join('');
+
+      // 左側實驗裝置圖更新
+      document.getElementById('cl-color-badge').textContent = cInfo.fullLabel;
+      document.getElementById('cl-lbl-burette').innerHTML = sys.buretteLabel;
+      document.getElementById('cl-lbl-vol').textContent = `已滴入：${cl.vol.toFixed(1)} mL`;
+      document.getElementById('cl-lbl-flask').innerHTML = sys.flaskLabel;
+      document.getElementById('cl-lbl-ind').textContent = `指示劑：${ind.name} (${ind.rangeText})`;
+      document.getElementById('cl-lbl-ph').textContent = `目前 pH = ${pH.toFixed(2)}`;
+      document.getElementById('cl-slider').value = cl.vol;
+
+      const clBRatio = Math.max(0.42, 1 - cl.vol / 70);
+      const clBH = 71 * clBRatio;
+      document.getElementById('cl-burette-liq').setAttribute('y', (10 + (71 - clBH)).toFixed(1));
+      document.getElementById('cl-burette-liq').setAttribute('height', clBH.toFixed(1));
+
+      const clFH = 30 + Math.min(cl.vol, 40) * 0.72;
+      const clFY = 200 - clFH;
+      const clLiq = document.getElementById('cl-flask-liq');
+      clLiq.setAttribute('y', clFY.toFixed(1));
+      clLiq.setAttribute('height', (clFH + 6).toFixed(1));
+      clLiq.setAttribute('fill', cInfo.hex);
+
+      const clMen = document.getElementById('cl-flask-meniscus');
+      clMen.setAttribute('y1', clFY.toFixed(1));
+      clMen.setAttribute('y2', clFY.toFixed(1));
+
+      renderCurveLabSVG();
+      renderCurveLabLogs();
+      renderCurveLabDiagnosis();
+    }
+
+    function renderCurveLabSVG() {
+      const svg = document.getElementById('cl-curve-svg');
+      const cl = state.curveLab;
+      const sys = SYSTEMS[cl.sysId];
+      const ind = INDICATORS[cl.indId];
+
+      const padL = 46, padR = 20, padT = 20, padB = 38;
+      const W = 500, H = 295;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxV = 40;
+
+      const xOf = v => padL + (v / maxV) * plotW;
+      const yOf = ph => padT + ((14 - ph) / 14) * plotH;
+
+      let html = `
+        <defs>
+          <linearGradient id="cl-ind-band" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="${ind.bandColor[0]}" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="${ind.bandColor[1]}" stop-opacity="0.32"/>
+          </linearGradient>
+        </defs>
+      `;
+
+      // 指示劑變色範圍水平色帶
+      const bandTop = yOf(ind.range[1]);
+      const bandBot = yOf(ind.range[0]);
+      html += `<rect x="${padL}" y="${bandTop}" width="${plotW}" height="${bandBot - bandTop}" fill="url(#cl-ind-band)"/>`;
+      html += `<text x="${W - padR - 6}" y="${(bandTop + bandBot) / 2 + 3.5}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${ind.name}變色範圍 (${ind.rangeText})</text>`;
+
+      // 格線與刻度
+      for (let ph = 0; ph <= 14; ph += 2) {
+        const y = yOf(ph);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+        html += `<text x="${padL - 8}" y="${y + 3.5}" text-anchor="end" font-size="10.5" fill="#64748b">${ph}</text>`;
+      }
+      for (let v = 0; v <= 40; v += 5) {
+        const x = xOf(v);
+        html += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#e2e8f0" stroke-width="1"/>`;
+        html += `<text x="${x}" y="${H - padB + 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${v}</text>`;
+      }
+
+      // 座標軸
+      html += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="#475569" stroke-width="1.6"/>`;
+      html += `<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#475569" stroke-width="1.6"/>`;
+      html += `<text x="14" y="${padT + plotH / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569" transform="rotate(-90 14 ${padT + plotH / 2})">pH</text>`;
+      html += `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">加入 ${sys.titrantName} 體積 (mL)</text>`;
+
+      // 當量點虛線
+      const xEq = xOf(V_EQ);
+      const phEq = calcExactPH(cl.sysId, V_EQ);
+      html += `<line x1="${xEq}" y1="${padT}" x2="${xEq}" y2="${H - padB}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+      html += `<text x="${xEq}" y="${padT - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">當量點 25.0 mL (pH ${phEq.toFixed(2)})</text>`;
+
+      // 完整參考曲線（可勾選）
+      if (cl.showRef) {
+        let refPts = [];
+        for (let v = 0; v <= 40; v += 0.25) {
+          refPts.push(`${xOf(v).toFixed(1)},${yOf(calcExactPH(cl.sysId, v)).toFixed(1)}`);
+        }
+        html += `<polyline fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,3" points="${refPts.join(' ')}"/>`;
+      }
+
+      // 已滴定至目前體積的實線曲線
+      if (cl.vol > 0) {
+        let curPts = [];
+        const steps = Math.max(20, Math.round(cl.vol * 5));
+        for (let i = 0; i <= steps; i++) {
+          const v = (cl.vol * i) / steps;
+          curPts.push(`${xOf(v).toFixed(1)},${yOf(calcExactPH(cl.sysId, v)).toFixed(1)}`);
+        }
+        html += `<polyline fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" points="${curPts.join(' ')}"/>`;
+      }
+
+      // 當前體積紅點
+      const curPH = calcExactPH(cl.sysId, cl.vol);
+      html += `<circle cx="${xOf(cl.vol).toFixed(1)}" cy="${yOf(curPH).toFixed(1)}" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.8"/>`;
+
+      svg.innerHTML = html;
+    }
+
+    function renderCurveLabLogs() {
+      const cl = state.curveLab;
+      document.getElementById('cl-log-count').textContent = `共 ${cl.logs.length} 筆紀錄`;
+      const tbody = document.getElementById('cl-log-tbody');
+      tbody.innerHTML = cl.logs.map((row, idx) => {
+        const cInfo = getIndicatorColor(cl.indId, row.pH);
+        const isLatest = idx === cl.logs.length - 1;
+        return `
+          <tr class="${isLatest ? 'bg-sky-50/90 font-bold' : 'hover:bg-slate-50'}">
+            <td class="py-1.5 px-3 text-slate-700">${row.vol.toFixed(1)}</td>
+            <td class="py-1.5 px-3 ${isLatest ? 'text-sky-700' : 'text-slate-700'}">${row.pH.toFixed(2)}</td>
+            <td class="py-1.5 px-3">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full border border-slate-300" style="background:${cInfo.hex}"></span>
+                <span class="text-slate-600">${cInfo.label}</span>
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+      const wrap = document.getElementById('cl-log-wrap');
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function renderCurveLabDiagnosis() {
+      const cl = state.curveLab;
+      const sys = SYSTEMS[cl.sysId];
+      const ind = INDICATORS[cl.indId];
+      const suitable = sys.suitableIndicators.includes(cl.indId);
+      const phEq = calcExactPH(cl.sysId, V_EQ);
+      const card = document.getElementById('cl-diag-card');
+
+      if (suitable) {
+        card.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm transition-colors';
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg leading-none">✅</span>
+            <div class="space-y-1 text-xs text-emerald-900 leading-relaxed">
+              <div class="text-sm font-extrabold text-emerald-800">適合使用「${ind.name}」作為指示劑</div>
+              <div>此系統當量點 pH = <strong>${phEq.toFixed(2)}</strong>，「${ind.name}」的變色範圍（pH ${ind.rangeText}）剛好落在滴定曲線的<strong>垂直突躍區</strong>內，只要極微量滴定液即可明顯變色，滴定終點與當量點誤差極小。</div>
+            </div>
+          </div>`;
+      } else {
+        card.className = 'rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm transition-colors';
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg leading-none">⚠️</span>
+            <div class="space-y-1 text-xs text-rose-900 leading-relaxed">
+              <div class="text-sm font-extrabold text-rose-800">不適合使用「${ind.name}」作為指示劑</div>
+              <div>此系統當量點 pH = <strong>${phEq.toFixed(2)}</strong>，「${ind.name}」的變色範圍（pH ${ind.rangeText}）<strong>未落在垂直突躍區內</strong>，會在尚未到達當量點（緩衝區）時就提前緩慢變色，導致滴定終點與當量點產生明顯誤差。</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    // 啟動初始化
+    window.onload = function () {
+      goHome();
+    };
+  </script>
+</body>
+</html>
